@@ -4,16 +4,16 @@ Your agent reads this file first. Keep it short and current.
 
 ## Project
 
-- **What this builds:** [One or two sentences]
-- **Who it's for:** see `INTENT.md`
-- **Stack:** [For example: Python 3.12, one HTML page, the OpenRouter API]
+- **What this builds:** An in-depth public and private equity diligence engine that extracts SEC filings and earnings calls, stages primary diligence interviews, and runs an adversarial AI bull-versus-bear debate to produce a publication-ready 1-page diligence brief with source citations.
+- **Who it's for:** see `INTENT.md` (NYU student investment clubs and individual student investors)
+- **Stack:** Python 3.11, LangGraph multi-agent orchestration, NVIDIA NIM (Mistral Large), Vapi AI Voice Agent, SEC EDGAR & Yahoo Finance telemetry, python-docx
 - **Product Page:** `docs/index.md`, plain Markdown that GitHub Pages turns into the team's public page. Fill it only with facts from `INTENT.md` and `TEST_LOG.md`, and leave a [bracket] where the team has no answer yet.
 
 ## Commands
 
-- **Install:** `[For example: python3 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt]`
-- **Run:** `[For example: python app.py]`
-- **Check:** `[For example: python tests/check.py]`
+- **Install:** `python3 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt`
+- **Run:** `python alpha_flow.py --ticker NVDA`
+- **Check:** `python -m unittest discover tests`
 
 ## Rules
 

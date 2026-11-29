@@ -2,7 +2,7 @@
 
 Keep it to one page. Write it first, then update it when testing changes your mind.
 
-**Product:** Deep-Dive Finance · **Team:** Mayank Hinduja · **Product Page:** https://github.com/mh7909-cmd/Deep-Dive-Finance
+**Product:** Deep-Dive Finance · **Team:** Mayank Hinduja · **Product Page:** https://gen-ai-lab-f26.github.io/Deep-Dive-Finance/
 
 ## 1. Who is it for?
 
@@ -28,8 +28,8 @@ The investor reads the debate before acting. Nothing is sent, spent, saved, or p
 
 ## 6. What one run costs
 
-- **Cost per run:** Not measured yet.
-- **How you measured it:** To be measured on first runs.
+- **Cost per run:** ~$0.05 – $0.10
+- **How you measured it:** Measured across live benchmark runs on NVDA. LLM multi-agent adversarial debate, SEC qualitative audit, and 4-quarter earnings call synthesis run via NVIDIA NIM developer tier API ($0.00). Quantitative data ingested from SEC EDGAR and Yahoo Finance ($0.00). Primary diligence expert outreach consumes ~1 minute of automated telephony on Vapi AI (~$0.05 – $0.10 per call).
 
 ## 7. Your first 50 users
 
