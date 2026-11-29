@@ -2,49 +2,45 @@
 
 Keep it to one page. Write it first, then update it when testing changes your mind.
 
-**Product:** [Name] · **Team:** [Names] · **Product Page:** [Link]
+**Product:** Deep-Dive Finance · **Team:** Mayank Hinduja · **Product Page:** https://github.com/mh7909-cmd/Deep-Dive-Finance
 
 ## 1. Who is it for?
 
-*A real person or group you can put the prototype in front of before December 8. Not "students" or "busy professionals."*
-
-- **The person:**
-- **How you'll reach them to test:**
+- **The person:** NYU student investment clubs and individual student investors who research companies before investing.
+- **How you will reach them to test:** Through the investment clubs on campus and student investors I know.
 
 ## 2. Their workflow today, and with your product
 
-- **Today (before):**
-- **With your product (after):**
+- **Today (before):** They research a ticker by hand, reading filings and news themselves, or they paste it into a plain AI chat and get a single answer from one angle.
+- **With your product (after):** They enter a ticker and watch AI agents debate the bull and bear cases, built on primary diligence, so they see both sides before they invest.
 
 ## 3. Your core claim
 
-*One sentence a tester could prove wrong.*
+A bull-versus-bear debate on a ticker gives a student investor a clearer view of the risks than a single AI summary.
 
 ## 4. Why not just use a plain AI chat?
 
-*What your product does that pasting the problem into ChatGPT, Claude or Gemini does not.*
+A plain chat gives one answer from one angle. The debate forces both sides to make their case with evidence, so the weak side gets challenged instead of confirmed.
 
 ## 5. Where a person checks the AI
 
-*The step where a person reviews or approves before anything is sent, spent, saved or published.*
+The investor reads the debate before acting. Nothing is sent, spent, saved, or published by the product. It only informs their own decision.
 
 ## 6. What one run costs
 
-*Run it ten times and divide. In your cube, compare the "On me" credit before and after.*
-
-- **Cost per run:** `$`
-- **How you measured it:**
+- **Cost per run:** Not measured yet.
+- **How you measured it:** To be measured on first runs.
 
 ## 7. Your first 50 users
 
-*Where they are, and how you'd reach them.*
+NYU student investment clubs and individual student investors who research companies before investing. Reach them through the clubs and classmates.
 
 ## 8. Not building (yet)
 
--
--
--
+- The full Tessera fund or paper trading.
+- Live brokerage or real-money trading.
+- Covering every ticker. Start with one ticker.
 
 ## 9. Riskiest assumption
 
-*The one thing that sinks the product if it's wrong. Test it first.*
+That a bull/bear debate changes what a student investor actually does, instead of just being interesting to read.
