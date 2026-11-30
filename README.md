@@ -1,65 +1,105 @@
-# [Product name]
+# Deep-Dive Finance
 
-> **One line:** [Who is it for, and what job does it do for them?]
+> **One line:** Autonomous equity research and adversarial diligence desk for NYU student investment funds, turning a single ticker into verified SEC financials, 4-quarter earnings intelligence, and an evidence-backed Bull vs. Bear debate brief with citations [1]-[5].
 
-- **Team:** [Names]
-- **Product Page:** `https://gen-ai-lab-f26.github.io/[your-repo]/`
-- **Live app or demo:** [Link, if you have one]
+- **Team:** Mayank Hinduja (`mh7909@nyu.edu`)
+- **Product Page:** `https://gen-ai-lab-f26.github.io/Deep-Dive-Finance/`
+- **Course Repository:** `https://github.com/gen-ai-lab-f26/Deep-Dive-Finance`
 
-## Start here
+---
 
-1. **Turn on your Product Page:** Settings → Pages → Deploy from a branch → main → /docs → Save. About a minute later it's live at the address above.
-2. **Add your teammates:** Settings → Collaborators and teams → Add people, with the Write role.
-3. **Start [`INTENT.md`](./INTENT.md) during Week 5 (November 24):** who it's for, their workflow today, and your riskiest assumption.
-4. **Build the smallest version that runs on a real case,** and start testing it early.
-5. **Log your checks and testers in [`TEST_LOG.md`](./TEST_LOG.md) as you go,** not the night before.
-6. **Keep your Product Page current** in [`docs/index.md`](./docs/index.md). It's plain text: replace everything in [brackets].
+## Architecture & Diligence Pillars
 
-## Make your commits count
+Deep-Dive Finance executes four distinct diligence stages:
 
-Everyone on the team commits to this repo on at least two different days every week. It's part of your own grade. Git only knows a commit is yours if it knows who you are, so run this once in your cube or on your laptop, with your own name and the email on your GitHub account:
+1. **Stage 1 — SEC Quantitative Financial Audit (`sec_auditor.py`)**:
+   - Ingests official SEC EDGAR 10-K/10-Q balance sheets, income statements, and cash flows.
+   - Computes core multiples: P/E, EV/EBITDA, Return on Invested Capital (ROIC), Free Cash Flow, and Altman Z-Score solvency classification.
+   - Output: `reports/{ticker}_financials.json`
+
+2. **Stage 2 — Multi-Quarter Earnings Call Intelligence (`earnings_analyzer.py`)**:
+   - Ingests sequential quarterly financial disclosures and transcripts across 4 quarters.
+   - Evaluates quarter-over-quarter guidance changes, margin drivers, and management tone via NVIDIA NIM (`mistralai/mistral-large-4-1t-a52b`).
+   - Output: `reports/{ticker}_ec.json`
+
+3. **Stage 3 — Adversarial Multi-Agent Debate Council (`debate_engine.py`)**:
+   - Convenes a 5-analyst investment committee (Valuation Lead, Disruptive Innovation, Sentiment, Technical Momentum, Deep Value / Devil's Advocate).
+   - Conducts multi-round adversarial debate contesting hyperscaler CapEx concentration, ROIC decay, and balance sheet resilience.
+   - Output: `reports/{ticker}_debate.json`
+
+4. **Stage 4 — 1-Page Diligence Brief Generator (`brief_generator.py`)**:
+   - Synthesizes findings into a cited 1-Page Diligence Brief exported in both Markdown (`.md`) and Microsoft Word (`.docx`).
+   - Features numbered citations `[1]-[5]`, quick valuation table, executive summary, bull/bear matrix, primary diligence channel checks, and stop-out criteria.
+   - Output: `reports/{ticker}_1Page_Diligence_Brief.md` & `.docx`
+
+---
+
+## Installation & Setup
 
 ```bash
-git config --global user.name "Your Name"
-git config --global user.email "you@example.com"
+# Clone the repository
+git clone https://github.com/gen-ai-lab-f26/Deep-Dive-Finance.git
+cd Deep-Dive-Finance
+
+# Install dependencies
+pip install -r requirements.txt
+
+# (Optional) Set up NVIDIA NIM API Key for AI synthesis
+cp .env.example .env
+# Edit .env and add: NVIDIA_API_KEY=your_key_here
 ```
 
-If GitHub keeps your email private, use the noreply address it shows under Settings → Emails. Commits you make on GitHub's website count automatically.
+---
 
-## The easiest way to edit
+## Running Deep-Dive Finance
 
-You don't need to install anything. On GitHub, open a file, press the pencil to edit it, then press **Commit changes**. Your Product Page updates about a minute later.
+### 1. Unified Pipeline (All 4 Stages)
+To run the full end-to-end diligence pipeline on any equity ticker:
+```bash
+python run_diligence.py --ticker NVDA
+```
 
-To add your screenshot, open the `docs` folder, choose **Add file → Upload files**, and upload a picture named `demo.png`. It replaces the placeholder.
+### 2. Running Individual Diligence Modules
+Each module can be executed independently:
 
-## Let your agent help
+```bash
+# Stage 1: SEC Quantitative Audit
+python sec_auditor.py --ticker NVDA
 
-Clone this repo into your cube or onto your laptop, start your agent (Pi, Claude Code or Codex) inside the folder, and try:
+# Stage 2: 4-Quarter Earnings Intelligence
+python earnings_analyzer.py --ticker NVDA
 
-- "Read INTENT.md and TEST_LOG.md, then fill in docs/index.md. Don't make anything up: leave a [bracket] wherever we don't have the answer yet."
-- "Show me what changed, write a short commit message that says why, then commit and push."
+# Stage 3: 5-Agent Adversarial Debate
+python debate_engine.py --ticker NVDA
+
+# Stage 4: 1-Page Diligence Brief Export
+python brief_generator.py --ticker NVDA
+```
+
+---
+
+## Running Unit Tests
+
+The test suite covers financial solvency mathematics, earnings statement parsing, multi-agent debate voting, and citation validation:
+
+```bash
+python -m unittest discover -s tests
+```
+
+---
 
 ## What's in this repo
 
-| File | What it's for | Hand in? |
-| --- | --- | --- |
-| [`docs/index.md`](./docs/index.md) | Your public Product Page: pitch, demo, evidence | Its link |
-| [`INTENT.md`](./INTENT.md) | Your one-page product brief | Yes |
-| [`TEST_LOG.md`](./TEST_LOG.md) | Baseline, five checks, testers, fixes | Yes |
-| [`AGENTS.md`](./AGENTS.md) | The rules your agent reads first | |
-| [`.env.example`](./.env.example) | Where API keys go. Your real `.env` stays off GitHub. | |
-
-The [Final Project brief](https://www.icerynk.com/c/fa26-tech-ub-41-7w2-001/content/final-project-ai-product-and-demo) in Icerynk has the rubric and the submission box.
-
-## Working from your cube or laptop
-
-```bash
-git clone https://github.com/gen-ai-lab-f26/<your-repo>.git
-cd <your-repo>
-```
-
-Pull before you start (`git pull`), commit when something works, and push when you're done (`git push`). Pushing from your cube asks for your GitHub username and a password: use a personal access token (GitHub → Settings → Developer settings → Personal access tokens), never your GitHub password. Treat the token like a password and keep it out of the repo.
-
-## Running it
-
-[Ask your agent to write the exact install and run commands here and in `AGENTS.md`.]
+| File | Description |
+| --- | --- |
+| `run_diligence.py` | Unified CLI orchestrating Stages 1 through 4 |
+| `sec_auditor.py` | Stage 1: SEC EDGAR balance sheet ingestion & Altman Z solvency scoring |
+| `earnings_analyzer.py` | Stage 2: 4-quarter earnings call intelligence & guidance tracking |
+| `debate_engine.py` | Stage 3: 5-analyst adversarial Bull vs. Bear debate council |
+| `brief_generator.py` | Stage 4: 1-Page Diligence Brief generator (`.md` & `.docx`) with citations [1]-[5] |
+| `tests/` | Unit test suite (10/10 automated checks passing) |
+| `reports/` | Generated JSON reports and 1-Page Diligence Brief artifacts |
+| `docs/index.md` | Public GitHub Pages Product Page |
+| `INTENT.md` | Product intent, user workflow, and riskiest assumptions |
+| `TEST_LOG.md` | Baseline comparisons, 5 checks, outside tester notes, and failure fixes |
+| `requirements.txt` | Minimal Python dependencies (`yfinance`, `pandas`, `openai`, `python-docx`) |
