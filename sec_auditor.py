@@ -134,6 +134,8 @@ def audit_ticker(ticker_symbol: str) -> Dict[str, Any]:
 
     return data
 
+audit_financials = audit_ticker
+
 def main():
     parser = argparse.ArgumentParser(description="SEC Quantitative Audit & Solvency Engine")
     parser.add_argument("--ticker", type=str, default="NVDA", help="Stock ticker symbol to audit")
