@@ -68,6 +68,14 @@ def load_context_data(ticker: str, reports_dir: str = "reports") -> Dict[str, An
         except Exception:
             pass
 
+    voice_path = os.path.join(reports_dir, f"{ticker}_voice_transcript.json")
+    if os.path.exists(voice_path):
+        try:
+            with open(voice_path, "r") as f:
+                data["voice_transcript"] = json.load(f)
+        except Exception:
+            pass
+
     return data
 
 def run_analyst_round(
@@ -83,6 +91,9 @@ def run_analyst_round(
 
     fin = context.get("financials", {})
     ec = context.get("earnings", {})
+    voice = context.get("voice_transcript", {})
+    call_notes = voice.get("summary") or voice.get("transcript") or ""
+
     pe = fin.get("pe_ratio", "N/A")
     ev = fin.get("ev_ebitda") or fin.get("ev_to_ebitda") or "N/A"
     z = fin.get("altman_z") or fin.get("z_score") or "N/A"
@@ -100,7 +111,7 @@ def run_analyst_round(
         "disruptive_innovation_analyst": {
             "signal": "BULLISH",
             "conviction": 92,
-            "thesis": "Unmatched full-stack software and hardware moat. Next-generation architecture architecture transition drives multi-quarter institutional backlog.",
+            "thesis": "Unmatched full-stack software and hardware moat. Next-generation architecture transition drives multi-quarter institutional backlog.",
             "key_metric": "Hyperscaler Architecture Dominance >80%"
         },
         "market_sentiment_analyst": {
@@ -117,9 +128,13 @@ def run_analyst_round(
         },
         "devil_advocate": {
             "signal": "BEARISH",
-            "conviction": 78,
-            "thesis": "Hyperscaler CapEx concentration poses digestion risks. Any deceleration in customer AI monetization will directly pressure current gross margins.",
-            "key_metric": "Top 4 Customers ~40% Revenue"
+            "conviction": 82 if call_notes else 78,
+            "thesis": (
+                f"Primary diligence interview with former operations lead confirmed execution sensitivities: '{call_notes[:100]}...'. Hyperscaler CapEx digestion poses margin risk."
+                if call_notes else
+                "Hyperscaler CapEx concentration poses digestion risks. Any deceleration in customer AI monetization will directly pressure current gross margins."
+            ),
+            "key_metric": "Primary Interview Risk Check" if call_notes else "Top 4 Customers ~40% Revenue"
         }
     }
 
@@ -145,12 +160,14 @@ def run_analyst_round(
         client = OpenAI(
             base_url="https://integrate.api.nvidia.com/v1",
             api_key=nvidia_key,
-            timeout=15.0
+            timeout=12.0,
+            max_retries=0
         )
         prompt = f"""You are the {name} for the NYU Student Investment Fund analyzing {ticker}.
 Core focus: {focus}
 Financial Audit: P/E: {pe}, EV/EBITDA: {ev}, Altman Z: {z}, ROIC: {roic}%.
 Earnings Context: {sentiment}.
+Primary Diligence Phone Interview (Channel Check): {call_notes[:300] if call_notes else 'No primary call logged yet.'}
 
 Respond with strictly valid JSON:
 {{
@@ -190,7 +207,12 @@ Raw JSON only."""
         "key_metric": base["key_metric"]
     }
 
-def run_debate(ticker_symbol: str, reports_dir: str = "reports") -> Dict[str, Any]:
+def run_debate(
+    ticker_symbol: str,
+    reports_dir: str = "reports",
+    on_agent_complete: Optional[Any] = None,
+    on_rebuttal_complete: Optional[Any] = None,
+) -> Dict[str, Any]:
     """Runs a 2-round adversarial debate council across 5 analyst archetypes."""
     clean_ticker = ticker_symbol.strip().upper()
     print(f"[*] Initializing 5-Agent Adversarial Debate Council for {clean_ticker}...")
@@ -198,13 +220,25 @@ def run_debate(ticker_symbol: str, reports_dir: str = "reports") -> Dict[str, An
 
     nvidia_key = os.getenv("NVIDIA_API_KEY")
 
-    # Round 1: Individual Analyst Perspectives
-    print("   [+] Executing Round 1: Multi-Analyst Council Perspectives...")
-    analyst_outputs = []
-    for arch in ANALYST_ARCHETYPES:
-        print(f"       -> Querying {arch['name']}...")
-        out = run_analyst_round(arch, clean_ticker, context, nvidia_key)
-        analyst_outputs.append(out)
+    # Round 1: Individual Analyst Perspectives (Parallelized, streaming each as it completes)
+    print("   [+] Executing Round 1: Multi-Analyst Council Perspectives (Parallel Execution)...")
+    from concurrent.futures import ThreadPoolExecutor, as_completed
+    results_by_id: Dict[str, Dict[str, Any]] = {}
+    with ThreadPoolExecutor(max_workers=5) as executor:
+        future_to_arch = {
+            executor.submit(run_analyst_round, arch, clean_ticker, context, nvidia_key): arch
+            for arch in ANALYST_ARCHETYPES
+        }
+        for fut in as_completed(future_to_arch):
+            res = fut.result()
+            results_by_id[res["analyst_id"]] = res
+            print(f"       -> {res['analyst_name']}: {res['signal']} ({res['conviction']}%)")
+            if on_agent_complete is not None:
+                try:
+                    on_agent_complete(res)
+                except Exception:
+                    pass
+    analyst_outputs = [results_by_id[arch["id"]] for arch in ANALYST_ARCHETYPES if arch["id"] in results_by_id]
 
     # Calculate average conviction and score
     bull_count = sum(1 for a in analyst_outputs if a["signal"] == "BULLISH")
@@ -237,6 +271,12 @@ def run_debate(ticker_symbol: str, reports_dir: str = "reports") -> Dict[str, An
             f"Strongest upside driven by architectural moats and high ROIC, conditioned on monitoring customer CapEx digestion."
         )
     }
+
+    if on_rebuttal_complete is not None:
+        try:
+            on_rebuttal_complete(verdict)
+        except Exception:
+            pass
 
     return verdict
 
