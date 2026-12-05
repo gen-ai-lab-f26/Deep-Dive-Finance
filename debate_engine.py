@@ -18,32 +18,32 @@ load_dotenv()
 ANALYST_ARCHETYPES = [
     {
         "id": "valuation_analyst",
-        "name": "Valuation & Capital Structure Lead",
-        "focus": "Multiples (P/E, EV/EBITDA), free cash flow yield, ROIC hurdle rates, and balance sheet solvency.",
+        "name": "Aswath Damodaran (NYU Stern Valuation)",
+        "focus": "Intrinsic value, ROIC vs. cost of capital, reinvestment efficiency, and story-to-numbers discipline.",
         "default_bias": "Disciplined"
     },
     {
         "id": "disruptive_innovation_analyst",
-        "name": "Disruptive Innovation & Architecture Lead",
-        "focus": "Silicon roadmaps, software stack moats (e.g. CUDA), hyperscaler CapEx allocation, and AI TAM expansion.",
+        "name": "Cathie Wood (Disruptive Innovation)",
+        "focus": "Platform S-curve adoption, R&D reinvestment, digital workflow lock-in, and long-term TAM expansion.",
         "default_bias": "Bullish"
     },
     {
         "id": "market_sentiment_analyst",
-        "name": "Institutional Positioning & Sentiment Lead",
-        "focus": "Sell-side consensus dispersion, buy-side positioning crowdedness, guidance beat-and-raise cycles.",
+        "name": "Warren Buffett (Economic Moat & FCF)",
+        "focus": "Durable brand moat, pricing power, owner earnings / free cash flow yield, and balance sheet conservatism.",
         "default_bias": "Constructive"
     },
     {
         "id": "technical_momentum_analyst",
-        "name": "Technical Momentum & Market Structure Lead",
-        "focus": "Moving average support, relative strength index (RSI), liquidity levels, and institutional volume flows.",
+        "name": "Stanley Druckenmiller (Macro & Momentum)",
+        "focus": "Earnings revision inflection, institutional liquidity flows, macro regime, and asymmetric risk/reward.",
         "default_bias": "Momentum"
     },
     {
         "id": "devil_advocate",
-        "name": "Deep Value & Devil's Advocate",
-        "focus": "Hyperscaler CapEx digestion cycles, customer concentration, margin decay, and geopolitical export controls.",
+        "name": "Michael Burry (Contrarian Devil's Advocate)",
+        "focus": "Multiple compression, competitive price-cutting, margin decay, and consensus blind spots.",
         "default_bias": "Bearish / Skeptical"
     }
 ]
