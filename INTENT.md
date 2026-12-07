@@ -1,7 +1,5 @@
 # INTENT.md: one-page product brief
 
-Keep it to one page. Write it first, then update it when testing changes your mind.
-
 **Product:** Deep-Dive Finance · **Team:** Mayank Hinduja · **Product Page:** https://gen-ai-lab-f26.github.io/Deep-Dive-Finance/
 
 ## 1. Problem
@@ -45,8 +43,9 @@ NYU investment clubs and classmates, starting with `NVDA`, then `FLY` (FLY Aeros
 
 - **Live retest (`NVDA`, Dec 1, 2026, 5:16 PM):** Stage 1 ~15 seconds — Price `$156.67`, P/E `16.83x`, EV/EBITDA `14.87x`, ROIC `76.26%`, Altman Z `5.44 Safe`, FCF `$99.24B`.
 - **Real failure fixed:** Stage 1 stalled on Dec 1 morning (~5.5 min, no error). Fixed with per-sub-step logging, 60-second timeout, and clear error; retest completed in ~15 seconds.
-- **Outside tester 1 (Sat Dec 5):** L/S Analyst, Quant Finance Society — tested `FLY` Aerospace; feedback: voice sounds AI and wants more KPIs.
-- **Outside testers:** Sat Dec 5, L/S Analyst, Quant Finance Society (tested `FLY` Aerospace; feedback: voice sounds AI and wants more KPIs); Junior Analyst, IAG (tested `NVDA`, Dec 6); and Friend, IU Kelley (tested `AAPL`, Dec 6).
+- **Tester 1 (Sat Dec 5, uncoached):** L/S Analyst, Quant Finance Society — tested `FLY` Aerospace. Feedback: *"Current voice sounds a bit AI. Use a more human voice."* / *"Add more KPIs, more in-depth financial info top-tier analysts use."* Next step (not yet built): NVIDIA Magpie TTS Zeroshot, 5-second consented voice clip, and deeper KPI set (PEG, FCF Yield, ROIC vs WACC, Cash Conversion Cycle, Debt/EBITDA, Interest Coverage, Revenue / EPS CAGR, share-count dilution).
+- **Tester 2 (Dec 6, uncoached):** Junior Analyst, IAG — tested `NVDA`. Feedback: *"The debate is strong, but I want the bear case first, and a one-line thesis at the top of the brief so I can skim it in 10 seconds."* Change (done Dec 7): one-line thesis added, bear case first in the brief.
+- **Tester 3 (Dec 6, uncoached):** Friend, IU Kelley — tested `AAPL`. Feedback: *"The KPI cards are clear, but I could not tell where the numbers came from. I want a source and date on every card, not just in the table below."* Change (done Dec 7): source + fetch date on every KPI card.
 
 ## 9. What you will do next
 

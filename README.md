@@ -22,15 +22,23 @@ Price `$156.67`, P/E `16.83x`, EV/EBITDA `14.87x`, ROIC `76.26%`, Altman Z `5.44
 
 ## How to run
 
+### CLI Pipeline
 ```bash
 python run_diligence.py --ticker NVDA
 ```
 
-Frontend: `localhost:4000`, backend `127.0.0.1:8000`.
+### Live Web UI (`localhost:4000` + `127.0.0.1:8000`)
+```bash
+# Terminal 1 — Backend API (FastAPI)
+uvicorn api_bridge:app --host 127.0.0.1 --port 8000
+
+# Terminal 2 — Frontend UI (Next.js on port 4000)
+cd frontend && npm install && npm run build && npm run start -- -p 4000
+```
 
 ## Files
 
-`INTENT.md`, `TEST_LOG.md`, `docs/index.md`, `run_diligence.py`, `debate_engine.py`, `earnings_analyzer.py`, `brief_generator.py`, `diligence_db.py`, `sec_auditor.py`.
+`INTENT.md`, `TEST_LOG.md`, `docs/index.md`, `api_bridge.py`, `lead_generator.py`, `voiceagent/`, `frontend/`, `run_diligence.py`, `debate_engine.py`, `earnings_analyzer.py`, `brief_generator.py`, `diligence_db.py`, `sec_auditor.py`.
 
 ## Named user
 

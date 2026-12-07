@@ -15,7 +15,7 @@
 ## How it works
 
 1. **Stage 1 — Quantitative Audit:** Fetches KPIs from SEC EDGAR and Yahoo Finance with source + fetch date and Verify links.
-2. **Stage 2 — Primary Diligence Call:** Discovers leads (e.g., live SEC EDGAR 8-K Item 5.02 filings, sorted latest first — such as `NVDA`'s Nov 23, 2026 reinstatement, Acc. `0001045810-26-000090`) and runs a Vapi expert call with transcript.
+2. **Stage 2 — Primary Diligence Call:** Discovers leads (e.g., live SEC EDGAR 8-K Item 5.02 filings, sorted latest first — such as `NVDA`'s Nov 23, 2026 reinstatement, Acc. `0001045810-26-000090`) and runs a Vapi expert call with transcript. *(Stage 2: transcript from a prior call, Skip Call in the Dec 1 live demo, no live Vapi call on Dec 1.)*
 3. **Stage 3 — Bull vs. Bear Debate:** 5-analyst council debates the bull and bear cases, outputting `BUY` / `SELL` and a council confidence score.
 4. **Stage 4 — 1-Page Brief:** Synthesizes the KPIs, call transcript, and debate into a 1-page brief with citations.
 
@@ -39,6 +39,8 @@
 ### Outside tester feedback
 
 - **Tester 1 (Sat Dec 5, uncoached):** L/S Analyst, Quant Finance Society — tested `FLY` Aerospace. Feedback: *"Current voice sounds a bit AI. Use a more human voice."* / *"Add more KPIs, more in-depth financial info top-tier analysts use."*
+- **Tester 2 (Dec 6, uncoached):** Junior Analyst, IAG — tested `NVDA`. Feedback: *"The debate is strong, but I want the bear case first, and a one-line thesis at the top of the brief so I can skim it in 10 seconds."* Change (done Dec 7): one-line thesis added, bear case first.
+- **Tester 3 (Dec 6, uncoached):** Friend, IU Kelley — tested `AAPL`. Feedback: *"The KPI cards are clear, but I could not tell where the numbers came from. I want a source and date on every card, not just in the table below."* Change (done Dec 7): source + fetch date on every KPI card.
 - **Next:** (a) Consented NVIDIA Magpie TTS Zeroshot trial (5-second voice clip) for a more human call voice, (b) deeper KPI set (PEG, FCF Yield, ROIC vs WACC, Cash Conversion Cycle, Debt/EBITDA, Interest Coverage, Revenue / EPS CAGR, share-count dilution), and (c) test 5 niche tickers starting with `FLY`.
 
 ## Guardrails

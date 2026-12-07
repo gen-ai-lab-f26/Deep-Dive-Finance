@@ -12,7 +12,7 @@ Your agent reads this file first. Keep it short and current.
 ## Commands
 
 - **Install:** `python3 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt`
-- **Run:** `python alpha_flow.py --ticker NVDA`
+- **Run:** `python run_diligence.py --ticker NVDA`
 - **Check:** `python -m unittest discover tests`
 
 ## Rules
