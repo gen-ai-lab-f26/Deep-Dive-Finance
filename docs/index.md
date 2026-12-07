@@ -23,6 +23,8 @@
 
 ![Deep-Dive Finance Terminal & Diligence Brief Output](demo.png)
 
+**Demo Link:** [https://deep-dive-finance.vercel.app](https://deep-dive-finance.vercel.app)
+
 ## Live NVDA run (Dec 1, 2026, 5:16 PM)
 
 - **Stage 1 (~15 seconds):** Price `$156.67`, P/E `16.83x`, EV/EBITDA `14.87x`, ROIC `76.26%`, Altman Z `5.44 Safe`, FCF `$99.24B` (source: SEC EDGAR / Yahoo Finance, fetched Dec 1, 2026, 5:16 PM).

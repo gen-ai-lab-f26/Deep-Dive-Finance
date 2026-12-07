@@ -3,6 +3,7 @@
 1-ticker diligence brief for NYU student investors.
 
 Live Product Page: https://gen-ai-lab-f26.github.io/Deep-Dive-Finance/  
+Demo Link: [https://deep-dive-finance.vercel.app](https://deep-dive-finance.vercel.app)  
 Repo: `gen-ai-lab-f26/Deep-Dive-Finance`
 
 ## What it does
