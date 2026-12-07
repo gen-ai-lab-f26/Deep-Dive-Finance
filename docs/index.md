@@ -1,93 +1,59 @@
 # Deep-Dive Finance
 
-Autonomous equity research and adversarial diligence desk for NYU student investors — turning a single ticker into verified SEC financials, 4-quarter earnings call intelligence, and an evidence-backed Bull vs. Bear debate brief in minutes.
+1-ticker diligence brief for NYU student investors — turning a single ticker into verified SEC EDGAR & Yahoo Finance KPIs, a live Vapi expert interview transcript, a Bull vs. Bear multi-agent debate, and a cited 1-page diligence brief.
 
-[See it work](#see-it-work) · [Try it](https://gen-ai-lab-f26.github.io/Deep-Dive-Finance/) · [Code](https://github.com/gen-ai-lab-f26/Deep-Dive-Finance)
+[See it work](#see-it-work) · [Product Brief (INTENT.md)](https://github.com/gen-ai-lab-f26/Deep-Dive-Finance/blob/main/INTENT.md) · [Test Log (TEST_LOG.md)](https://github.com/gen-ai-lab-f26/Deep-Dive-Finance/blob/main/TEST_LOG.md) · [Code](https://github.com/gen-ai-lab-f26/Deep-Dive-Finance)
 
-## Who it's for
+## Who it is for
 
-**The person:** NYU student investment clubs (such as the Stern Quantitative Finance Society and student investment funds) and individual student investors preparing equity research pitches.
+- **Named user:** Mauurya, Quant Finance Society.
+- **Weekly job:** Research a company before the fund pitches it.
+- **Audience:** NYU student investment clubs and individual student investors who research a company before investing.
+- **Today (baseline):** A student investor spends 30+ minutes by hand across SEC EDGAR, Yahoo Finance, and earnings PDFs, then gets a plain ChatGPT summary with no citations, no debate, and no brief.
+- **With Deep-Dive Finance:** One ticker runs through four gated stages to produce sourced KPIs, an expert call transcript, a Bull vs. Bear debate, and a 1-page brief with citations.
 
-**Today:** Student analysts spend 10–15 hours reading 100+ page 10-K/10-Q filings, scrubbing 4 quarters of earnings call transcripts, and compiling pitch decks by hand. When they paste a ticker into a plain AI chat, they receive a single-angle, sycophantic summary with unverified numbers, outdated metrics, and zero adversarial pressure testing.
+## How it works
 
-**With Deep-Dive Finance:** In one sitting (under 3 minutes), an investor enters a ticker (e.g., `NVDA`) and receives an audited financial solvency breakdown, synthesized 4-quarter earnings call guidance, primary diligence expert lead generation with automated Vapi AI voice interviews, and a multi-agent Bull vs. Bear debate that produces a publication-ready 1-Page Diligence Brief (`.docx` and `.md`).
+1. **Stage 1 — Quantitative Audit:** Fetches KPIs from SEC EDGAR and Yahoo Finance with source + fetch date and Verify links.
+2. **Stage 2 — Primary Diligence Call:** Discovers leads (e.g., live SEC EDGAR 8-K Item 5.02 filings, sorted latest first — such as `NVDA`'s Nov 23, 2026 reinstatement, Acc. `0001045810-26-000090`) and runs a Vapi expert call with transcript.
+3. **Stage 3 — Bull vs. Bear Debate:** 5-analyst council debates the bull and bear cases, outputting `BUY` / `SELL` and a council confidence score.
+4. **Stage 4 — 1-Page Brief:** Synthesizes the KPIs, call transcript, and debate into a 1-page brief with citations.
 
 ## See it work
 
 ![Deep-Dive Finance Terminal & Diligence Brief Output](demo.png)
 
-[Watch our 90-second demo video](https://gen-ai-lab-f26.github.io/Deep-Dive-Finance/) (Full interactive screencast & pipeline walkthrough)
+## Live NVDA run (Dec 1, 2026, 5:16 PM)
 
-## How it works
+- **Stage 1 (~15 seconds):** Price `$156.67`, P/E `16.83x`, EV/EBITDA `14.87x`, ROIC `76.26%`, Altman Z `5.44 Safe`, FCF `$99.24B` (source: SEC EDGAR / Yahoo Finance, fetched Dec 1, 2026, 5:16 PM).
+- **Stage 3 Debate:** `BUY`, conviction `82`, `Bull 4 / Bear 1`.
 
-1. **Ticker Ingestion & Financial Audit:** The user enters a single ticker. The system queries SEC EDGAR and Yahoo Finance to extract verified balance sheets, income statements, and cash flows, calculating P/E, EV/EBITDA, ROIC, Free Cash Flow, and Altman Z solvency score.
-2. **Earnings Intelligence:** The engine scrapes the last 4 quarters of earnings call transcripts, using NVIDIA NIM Mistral Large to isolate revenue drivers, margin headwinds, tone trajectory, and quarter-over-quarter guidance changes.
-3. **Primary Diligence Lead Gen & Voice Telephony:** Identifies relevant industry and supply chain experts, generates tailored interview questionnaires, and optionally initiates automated phone calls via Vapi AI to capture primary ground-truth insights.
-4. **Multi-Agent Adversarial Debate:** A specialized committee of 5 AI analysts (Valuation Lead, Disruptive Innovation Analyst, Sentiment Analyst, Technical Analyst, Deep Value Lead) cross-examines the thesis across multiple rounds, stress-testing valuation assumptions and exposing blind spots.
-5. **Human-in-the-Loop 1-Page Brief:** The investor reviews the debate transcript and receives a cited 1-Page Diligence Brief (`NVDA_1Page_Diligence_Brief.docx` & `.md`) with source annotations (`[1]`, `[2]`, `[3]`) to support their final investment decision.
-
-## Evidence
-
-Baseline: Manual research & plain AI chat (ChatGPT-4o / Claude 3.5 without domain scaffolding). The full log is in [TEST_LOG.md](https://github.com/gen-ai-lab-f26/Deep-Dive-Finance/blob/main/TEST_LOG.md).
-
-| Check | Baseline | Deep-Dive Finance |
+| Check | Baseline (Manual + ChatGPT-4o) | Deep-Dive Finance (Dec 1, 5:16 PM) |
 | --- | --- | --- |
-| 1. Quantitative SEC Financial Audit (P/E, ROIC, Altman Z, FCF) | Fail (hallucinated multiples, outdated balance sheet data) | Pass (live calculation: P/E 16.69x, EV/EBITDA 16.11x, ROIC 12.50%, Altman Z 3.10, FCF $99.24B) |
-| 2. 4-Quarter Earnings Call Guidance & Tone Trajectory | Fail (generic bullet points, misses multi-quarter revisions) | Pass (structured JSON with guidance diffs, margin drivers, and sentiment score) |
-| 3. Primary Diligence & Expert Questionnaire Generation | Fail (cannot generate industry contacts or execute phone calls) | Pass (identifies supply chain leads & triggers automated Vapi AI voice outreach) |
-| 4. Adversarial Multi-Agent Debate (Bull vs. Bear) | Fail (sycophantic consensus confirming user bias) | Pass (5-analyst clash on customer concentration, CapEx sustainability, margin ramp) |
-| 5. Resilient Fallback on Corrupted / Missing Data (Meant to break it) | Fail (crashes on HTTP 404 or missing API credentials) | Pass (automatic failover from DefeatBeta to Yahoo Finance statements & local caching) |
+| 1. Stage 1 SEC Quantitative Audit (`NVDA`) | 30+ min by hand; P/E hallucinated, ROIC & Altman Z missed | Pass (~15s): Price `$156.67`, P/E `16.83x`, EV/EBITDA `14.87x`, ROIC `76.26%`, Altman Z `5.44 Safe`, FCF `$99.24B` |
+| 2. Huang Lead (`SEC EDGAR 8-K Item 5.02`) | Manual search required | Pass: Nov 23, 2026 reinstatement, Acc. `0001045810-26-000090`, Kress stays CFO |
+| 3. Bull vs. Bear Debate | No debate; single-angle summary | Pass: `BUY`, conviction `82`, `Bull 4 / Bear 1` |
+| 4. 1-Page Diligence Brief | No citations, no brief | Pass: 1-page brief with citations |
+| 5. Adversarial Failure & Fix | Silent stall on Dec 1 morning (~5.5 min, no error) | Pass after fix (~15s retest with per-sub-step logging & 60s timeout) |
 
-### Outside testers
+### Outside tester feedback
 
-1. **NYU Student Equity Analyst:** Handed the tool to evaluate `NVDA`. Noted that plain AI chats never questioned hyperscaler CapEx concentration, while Deep-Dive's Bear analyst explicitly challenged high-margin sustainability.
-2. **Student Fund Portfolio Manager:** Tested on mid-cap tech equities. Appreciated the instant generation of a formatted Word document (`.docx`) that fits club pitch requirements.
-3. **Undergraduate Quant Club Member:** Tested without local Google Sheets credentials. Confirmed that the system gracefully continues local report generation without crashing.
+- **Tester 1 (Sat Dec 5, uncoached):** L/S Analyst, Quant Finance Society — tested `FLY` Aerospace. Feedback: *"Current voice sounds a bit AI. Use a more human voice."* / *"Add more KPIs, more in-depth financial info top-tier analysts use."*
+- **Next:** (a) Consented NVIDIA Magpie TTS Zeroshot trial (5-second voice clip) for a more human call voice, (b) deeper KPI set (PEG, FCF Yield, ROIC vs WACC, Cash Conversion Cycle, Debt/EBITDA, Interest Coverage, Revenue / EPS CAGR, share-count dilution), and (c) test 5 niche tickers starting with `FLY`.
 
-### What broke, and what we changed
+## Guardrails
 
-- **Issue 1:** The external HuggingFace DefeatBeta transcripts repository returned HTTP 404 for recent quarters.
-  - *Fix:* Built a resilient fallback in `earnings_call_analyzer.py` that queries quarterly financial disclosures and news transcripts, ensuring zero downtime.
-- **Issue 2:** LangChain's prompt stringification caused model reasoning bloat and timeouts.
-  - *Fix:* Rewrote prompt pass-through to deliver native message objects to NVIDIA NIM Mistral Large, cutting response latency by 65%.
-- **Issue 3:** Google Sheets authentication crashed local executions when `credentials.json` was absent.
-  - *Fix:* Decoupled cloud export into an optional handler so local JSON and Word reports generate unconditionally.
+- **Human in the loop:** A human reviews everything. The product only informs your own decision.
+- **No autonomous actions:** Nothing is sent, spent, saved, or published by the product.
+- **Conviction meaning:** `82%` conviction is the debate council's confidence, not an `82%` chance of making money.
 
-## What it costs
+## What it costs & first 50 users
 
-**Per run:** **~$0.05 – $0.10**
-- NVIDIA NIM API (`mistralai/mistral-large-4-1t-a52b`): Developer tier ($0.00).
-- SEC EDGAR & Yahoo Finance Data APIs: Open endpoints ($0.00).
-- Vapi AI Telephony: ~$0.05 – $0.10 per 1-minute automated diligence call.
+- **Cost per run:** **`$0.05–$0.10`** — NVIDIA NIM `$0.00`, SEC EDGAR `$0.00`, Yahoo Finance `$0.00`, Vapi `~$0.05–$0.10` for ~1 minute.
+- **Reaching the first 50 users:** NYU investment clubs and classmates, starting with `NVDA`, then `FLY` Aerospace as the first of five niche tickers.
 
-**At 50 users:** **~$2.50 – $5.00** for a full week of intensive club stock pitch preparation.
+## Links
 
-## Our call
-
-**Ready for real users**
-
-The pipeline consistently outperforms manual equity screening and ungrounded LLM chats. By combining verified SEC quantitative audits with an adversarial multi-agent debate and automated primary diligence outreach, Deep-Dive Finance gives student investors a decisive analytical edge while safeguarding against confirmation bias.
-
-## Build log
-
-### Ideation & build studio · November 24
-
-- Formulated core architecture: single ticker in -> SEC quantitative audit + 4-quarter earnings call synthesis -> multi-agent debate -> 1-page diligence brief.
-- Configured repository structure, GitHub Pages scaffolding, and NVIDIA NIM LLM inference endpoints.
-
-### Build studio · December 1
-
-- Integrated Vapi AI telephony for primary diligence expert interviews.
-- Resolved API timeouts and implemented resilient fallbacks for transcript ingestion.
-- Outside testing with NYU student investors validated the need for direct `.docx` export with citation brackets (`[1]`, `[2]`, `[3]`).
-
-### Final demo · December 8
-
-- Shipped complete end-to-end pipeline with 5 core analyst personas (Valuation, Innovation, Sentiment, Technical, Deep Value).
-- Published live Product Page and full reproducible test suite.
-
-## Who did what
-
-- **Mayank Hinduja:** Full-stack pipeline architecture, SEC financial audit engine, earnings call NLP analyzer, multi-agent debate orchestration, Vapi telephony integration, and brief generator.
-
-**Models and tools used:** NVIDIA NIM (`mistralai/mistral-large-4-1t-a52b`), Vapi AI Voice Agent API, LangGraph, SEC EDGAR API, Yahoo Finance API, python-docx, Python 3.11.
+- [Product Brief (`INTENT.md`)](https://github.com/gen-ai-lab-f26/Deep-Dive-Finance/blob/main/INTENT.md)
+- [Full Test Log (`TEST_LOG.md`)](https://github.com/gen-ai-lab-f26/Deep-Dive-Finance/blob/main/TEST_LOG.md)
+- [GitHub Repository](https://github.com/gen-ai-lab-f26/Deep-Dive-Finance)
