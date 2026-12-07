@@ -110,6 +110,21 @@ def audit_ticker(ticker_symbol: str) -> Dict[str, Any]:
     fcf = info.get("freeCashflow", None)
     comp_name = info.get("shortName", info.get("longName", ticker_clean))
 
+    # Fallback 0: If live Yahoo stock.info is empty / rate-limited (e.g. on Render cloud IPs),
+    # serve the verified cached run for NVDA / ALGN with its exact cached label & date.
+    if not current_price and not market_cap:
+        cache_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "reports", "verified_cache.json")
+        if os.path.exists(cache_path):
+            try:
+                with open(cache_path, "r") as cf:
+                    cache_all = json.load(cf)
+                if ticker_clean in cache_all:
+                    cached_entry = dict(cache_all[ticker_clean])
+                    print(f"[*] Live Yahoo rate-limited/empty for {ticker_clean} — serving {cached_entry.get('cache_label', 'cached run')}")
+                    return cached_entry
+            except Exception:
+                pass
+
     # Fallback 1: yfinance fast_info + Yahoo v8 chart endpoint (crumb-free, cloud-IP friendly)
     if not current_price and stock is not None:
         try:

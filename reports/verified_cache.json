@@ -1,0 +1,43 @@
+{
+  "NVDA": {
+    "ticker": "NVDA",
+    "company_name": "NVIDIA Corporation",
+    "current_price": 156.67,
+    "market_cap": 3783110000000,
+    "pe_ratio": 16.83,
+    "ev_ebitda": 14.87,
+    "roic_pct": 76.26,
+    "altman_z": 5.44,
+    "solvency_status": "Safe (Low Bankruptcy Risk)",
+    "free_cash_flow": 99240000000,
+    "fetched_at": "2026-12-01 17:16",
+    "yahoo_url": "https://finance.yahoo.com/quote/NVDA",
+    "sec_url": "https://www.sec.gov/edgar/browse/?CIK=0001045810",
+    "source": "SEC EDGAR / Yahoo Finance",
+    "cache_label": "Cached run, Dec 1, 2026, 5:16 PM, live Yahoo rate-limited on Render",
+    "cached_debate": {
+      "action": "BUY",
+      "overall_conviction": 82,
+      "bull_count": 4,
+      "bear_count": 1
+    }
+  },
+  "ALGN": {
+    "ticker": "ALGN",
+    "company_name": "Align Technology, Inc.",
+    "current_price": 156.18,
+    "market_cap": 11010000000,
+    "pe_ratio": 6.2,
+    "ev_ebitda": 12.59,
+    "roic_pct": 13.37,
+    "altman_z": 4.02,
+    "solvency_status": "Safe (Low Bankruptcy Risk)",
+    "free_cash_flow": 490000000,
+    "fetched_at": "2026-12-07 21:54 UTC",
+    "yahoo_url": "https://finance.yahoo.com/quote/ALGN",
+    "sec_url": "https://www.sec.gov/edgar/browse/?CIK=0001097149",
+    "source": "SEC EDGAR / Yahoo Finance",
+    "cache_label": "Cached run, Dec 7, 2026, 4:54 PM",
+    "note": "Cached Dec 7, 2026, 21:54 UTC run; P/E 6.2x unverified against primary source"
+  }
+}

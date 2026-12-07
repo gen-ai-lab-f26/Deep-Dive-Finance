@@ -160,7 +160,11 @@ export default function KpiCards({ financials, fetchDate }: KpiCardsProps) {
           )}
 
           <div className="font-mono text-[11px] text-[#A8A29E]">
-            {isRevealed ? `SEC EDGAR • Yahoo Finance • ${fetchDate}` : "SEC EDGAR • Yahoo Finance"}
+            {isRevealed
+              ? financials?.cache_label
+                ? financials.cache_label
+                : `SEC EDGAR • Yahoo Finance • ${fetchDate}`
+              : "SEC EDGAR • Yahoo Finance"}
           </div>
         </Card>
         );

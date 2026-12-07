@@ -982,6 +982,14 @@ export default function DiligenceTerminal() {
               </div>
             )}
 
+            {/* Cached Run Notice (when live Yahoo is rate-limited on Render) */}
+            {publicFinancials?.cache_label && (
+              <div className="bg-[#1A1405] border border-[#FBBF24] px-3 py-2 flex items-center justify-between text-[12px] font-mono text-[#FBBF24]">
+                <span>{publicFinancials.cache_label}</span>
+                <span className="text-[#A8A29E]">{publicFinancials.source || "SEC EDGAR / Yahoo Finance"}</span>
+              </div>
+            )}
+
             {/* Codex Finance KPI Cards (6 in a row) */}
             <KpiCards financials={publicFinancials} fetchDate={fetchDate} />
 
