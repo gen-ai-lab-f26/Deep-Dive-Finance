@@ -17,7 +17,7 @@ import {
   FileDown, Copy, Check, AlertTriangle, Inbox, PhoneOff, Calculator, Database, Printer
 } from "lucide-react";
 
-const API_BASE = "http://127.0.0.1:8000";
+const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
 
 type StageStatus = "Not started" | "Running" | "Done" | "Failed";
 type StageScreen = "STAGE_1" | "STAGE_2" | "STAGE_3" | "STAGE_4";
