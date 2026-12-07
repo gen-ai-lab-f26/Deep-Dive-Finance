@@ -78,6 +78,20 @@ def load_context_data(ticker: str, reports_dir: str = "reports") -> Dict[str, An
 
     return data
 
+def _analyze_call_signal(call_notes: str) -> Dict[str, Any]:
+    """Classifies live call feedback sentiment dynamically so agents draw real conclusions from what was said."""
+    if not call_notes or len(call_notes.strip()) < 15:
+        return {"polarity": "none", "snippet": ""}
+    low = call_notes.lower()
+    pos_words = ("positive", "happy", "satisfied", "recommend", "strong", "growing", "love", "great", "sticking", "loyal", "nine out of ten", "9 out of 10", "80%", "90%", "demand is high")
+    neg_words = ("negative", "unhappy", "dissatisfied", "switching", "cheaper", "discount", "slowing", "decline", "drop", "churn", "complaint", "expensive", "losing share", "bad", "weak", "cut")
+    pos_hits = sum(1 for w in pos_words if w in low)
+    neg_hits = sum(1 for w in neg_words if w in low)
+    polarity = "positive" if pos_hits > neg_hits else ("negative" if neg_hits > pos_hits else "mixed")
+    snippet = call_notes.strip().replace("\n", " ")[:200]
+    return {"polarity": polarity, "snippet": snippet}
+
+
 def run_analyst_round(
     analyst: Dict[str, str],
     ticker: str,
@@ -92,7 +106,16 @@ def run_analyst_round(
     fin = context.get("financials", {})
     ec = context.get("earnings", {})
     voice = context.get("voice_transcript", {})
-    call_notes = voice.get("summary") or voice.get("transcript") or ""
+    raw_tx = voice.get("transcript") or ""
+    user_lines = [
+        ln.split(":", 1)[1].strip()
+        for ln in raw_tx.splitlines()
+        if ln.strip().lower().startswith("user:") and len(ln.split(":", 1)[1].strip()) >= 30
+    ]
+    call_notes = (" ".join(user_lines).strip() if user_lines else "") or voice.get("summary") or raw_tx
+    call_sig = _analyze_call_signal(call_notes)
+    c_pol = call_sig["polarity"]
+    c_snip = call_sig["snippet"]
 
     pe = fin.get("pe_ratio", "N/A")
     ev = fin.get("ev_ebitda") or fin.get("ev_to_ebitda") or "N/A"
@@ -100,41 +123,69 @@ def run_analyst_round(
     roic = fin.get("roic_pct") or fin.get("roic") or "N/A"
     sentiment = ec.get("overall_sentiment", "Bullish")
 
-    # Institutional grounded fallbacks
+    # Institutional grounded fallbacks that dynamically reason over live call feedback
     default_perspectives = {
         "valuation_analyst": {
             "signal": "BULLISH",
-            "conviction": 84,
-            "thesis": f"Attractive risk-adjusted multiple given {roic}% ROIC and robust solvency (Altman Z {z}). Multiples trade at an acceptable peg to forward cash generation.",
+            "conviction": 86 if c_pol == "positive" else (74 if c_pol == "negative" else 84),
+            "thesis": (
+                f"At {roic}% ROIC and Altman Z {z}, positive field feedback validates cash-flow durability against a {pe}x P/E."
+                if c_pol == "positive" else
+                f"With field feedback flagging headwinds, {pe}x P/E leaves thinner margin of safety despite {roic}% ROIC and Altman Z {z}."
+                if c_pol == "negative" else
+                f"Attractive risk-adjusted multiple given {roic}% ROIC and robust solvency (Altman Z {z}). Multiples trade at an acceptable peg to forward cash generation."
+            ),
             "key_metric": f"ROIC: {roic}% | P/E: {pe}x"
         },
         "disruptive_innovation_analyst": {
-            "signal": "BULLISH",
-            "conviction": 92,
-            "thesis": "Unmatched full-stack software and hardware moat. Next-generation architecture transition drives multi-quarter institutional backlog.",
-            "key_metric": "Hyperscaler Architecture Dominance >80%"
+            "signal": "BULLISH" if c_pol != "negative" else "NEUTRAL",
+            "conviction": 93 if c_pol == "positive" else (65 if c_pol == "negative" else 90),
+            "thesis": (
+                f"Practitioner adoption and strong recommendation rates from the live call confirm {ticker}'s workflow lock-in and TAM expansion."
+                if c_pol == "positive" else
+                f"Live field commentary suggests competitors are testing {ticker}'s product differentiation — adoption velocity needs monitoring."
+                if c_pol == "negative" else
+                f"Strong product moat and digital workflow lock-in support durable pricing power and long-term TAM expansion for {ticker}."
+            ),
+            "key_metric": "Field Adoption Confirmed" if c_pol == "positive" else "Workflow & Brand Moat"
         },
         "market_sentiment_analyst": {
-            "signal": "BULLISH",
-            "conviction": 80,
-            "thesis": f"Earnings trajectory confirms strong beat-and-raise posture ({sentiment}). Forward revision momentum remains positive across institutional desks.",
-            "key_metric": f"Trajectory: {sentiment}"
+            "signal": "BEARISH" if c_pol == "negative" else "BULLISH",
+            "conviction": 88 if c_pol == "positive" else (68 if c_pol == "negative" else 80),
+            "thesis": (
+                f"Live field call confirms high customer satisfaction and strong recommendation velocity (\"{c_snip}\") — proving {ticker}'s brand moat and pricing power are holding up."
+                if c_pol == "positive" else
+                f"Live field call surfaced real customer friction (\"{c_snip}\") — challenging {ticker}'s moat durability and near-term retention."
+                if c_pol == "negative" else
+                f"Live field call takeaway (\"{c_snip}\") paired with trailing 4Q cadence ({sentiment}) points to balanced institutional positioning."
+                if c_pol == "mixed" else
+                f"Earnings trajectory confirms solid institutional positioning ({sentiment}). Forward revision momentum remains constructive."
+            ),
+            "key_metric": "Live Call: Positive Moat Signal" if c_pol == "positive" else ("Live Call: Retention Risk" if c_pol == "negative" else f"Trajectory: {sentiment}")
         },
         "technical_momentum_analyst": {
-            "signal": "BULLISH",
-            "conviction": 76,
-            "thesis": "Price action exhibits healthy consolidation above the 50-day moving average with robust institutional accumulation volume on pullbacks.",
-            "key_metric": "Trend: Bullish Continuation"
+            "signal": "BEARISH" if c_pol == "negative" else "BULLISH",
+            "conviction": 81 if c_pol == "positive" else (62 if c_pol == "negative" else 76),
+            "thesis": (
+                f"Constructive field demand supports earnings revision momentum and institutional accumulation around current levels."
+                if c_pol == "positive" else
+                f"Cautionary field feedback raises risk of downward estimate revisions and near-term multiple pressure."
+                if c_pol == "negative" else
+                "Price action exhibits healthy consolidation with institutional accumulation volume on pullbacks and defined downside support."
+            ),
+            "key_metric": "Revision Catalyst: Positive" if c_pol == "positive" else ("Revision Risk: Negative" if c_pol == "negative" else "Trend: Bullish Continuation")
         },
         "devil_advocate": {
             "signal": "BEARISH",
-            "conviction": 82 if call_notes else 78,
+            "conviction": 72 if c_pol == "positive" else (88 if c_pol == "negative" else 78),
             "thesis": (
-                f"Primary diligence interview with former operations lead confirmed execution sensitivities: '{call_notes[:100]}...'. Hyperscaler CapEx digestion poses margin risk."
-                if call_notes else
-                "Hyperscaler CapEx concentration poses digestion risks. Any deceleration in customer AI monetization will directly pressure current gross margins."
+                f"Even though the live call showed strong customer satisfaction, {ticker} trades at {pe}x P/E — any macro slowdown or competitive discounting could compress multiples."
+                if c_pol == "positive" else
+                f"The live call directly corroborates bear-case pricing/share-loss risk (\"{c_snip}\") — making {pe}x P/E and {ev}x EV/EBITDA vulnerable."
+                if c_pol == "negative" else
+                f"Trading at {pe}x P/E and {ev}x EV/EBITDA, any competitive discounting or macro slowdown risks multiple compression."
             ),
-            "key_metric": "Primary Interview Risk Check" if call_notes else "Top 4 Customers ~40% Revenue"
+            "key_metric": f"P/E {pe}x | Valuation Stress-Test" if c_pol == "positive" else f"P/E {pe}x | Field Risk Confirmed" if c_pol == "negative" else f"P/E {pe}x | Competitive Risk"
         }
     }
 
@@ -163,7 +214,7 @@ def run_analyst_round(
             timeout=12.0,
             max_retries=0
         )
-        prompt = f"""You are the {name} for the NYU Student Investment Fund analyzing {ticker}.
+        prompt = f"""You are the {name} for the NYU Student Investor Diligence Desk analyzing {ticker}.
 Core focus: {focus}
 Financial Audit: P/E: {pe}, EV/EBITDA: {ev}, Altman Z: {z}, ROIC: {roic}%.
 Earnings Context: {sentiment}.

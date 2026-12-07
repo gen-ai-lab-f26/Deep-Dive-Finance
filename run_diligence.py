@@ -13,12 +13,9 @@ import sys
 import argparse
 from datetime import datetime
 
-from sec_auditor import audit_financials
-from earnings_analyzer import analyze_earnings
-from debate_engine import run_debate
-from brief_generator import generate_diligence_brief
+from diligence_db import log_diligence_run, print_history_table, export_history_json, export_history_csv
 
-BANNER = """
+BANNER = r"""
 ================================================================================
      _   _ __   ___   _   ____  _             _            _     ____            _    
     | \ | |\ \ / / | | | |  _ \(_)| (_) __ _  ___ _ __   ___ ___ |  _ \  ___  ___| | __
@@ -31,6 +28,11 @@ BANNER = """
 """
 
 def run_pipeline(ticker: str, outdir: str = "reports") -> None:
+    from sec_auditor import audit_financials
+    from earnings_analyzer import analyze_earnings
+    from debate_engine import run_debate
+    from brief_generator import generate_diligence_brief
+
     clean_ticker = ticker.strip().upper()
     print(BANNER)
     print(f"[*] Commencing automated investment diligence on: {clean_ticker}")
@@ -74,6 +76,29 @@ def run_pipeline(ticker: str, outdir: str = "reports") -> None:
     print(f"    [✓] Markdown Brief: {brief['md_path']}")
     print(f"    [✓] Word Document:  {brief['docx_path']}")
 
+    # Stage 5: Local Audit Database Logging
+    db_path = os.path.join(outdir, "diligence_history.db")
+    db_record = {
+        "ticker": clean_ticker,
+        "company_name": fin_report.get("company_name", clean_ticker),
+        "recommendation": brief.get("recommendation", "HOLD"),
+        "conviction_score": brief.get("conviction_score", "N/A"),
+        "target_price": brief.get("target_price", "N/A"),
+        "current_price": fin_report.get("current_price"),
+        "pe_ratio": fin_report.get("pe_ratio"),
+        "ev_ebitda": fin_report.get("ev_ebitda"),
+        "roic_pct": fin_report.get("roic_pct"),
+        "altman_z": fin_report.get("altman_z"),
+        "solvency_status": fin_report.get("solvency_status"),
+        "free_cash_flow": fin_report.get("free_cash_flow"),
+        "sentiment": ec_report.get("overall_sentiment"),
+        "council_votes": f"{deb_report.get('bull_votes', 0)}B/{deb_report.get('bear_votes', 0)}S",
+        "brief_md_path": brief.get("md_path", ""),
+        "brief_docx_path": brief.get("docx_path", "")
+    }
+    run_id = log_diligence_run(db_record, db_path=db_path)
+    print(f"    [✓] Audit Logged: Saved to local SQLite database (Record #{run_id})")
+
     print("\n" + "=" * 80)
     print("                     DILIGENCE SUMMARY DASHBOARD")
     print("=" * 80)
@@ -84,6 +109,7 @@ def run_pipeline(ticker: str, outdir: str = "reports") -> None:
     print(f" Free Cash Flow:     ${fin_report['free_cash_flow'] / 1e9:.2f}B")
     print(f" Citations Tracked:  5 Primary & Secondary References [1]-[5]")
     print(f" Export Artifacts:   {brief['md_path']} | {brief['docx_path']}")
+    print(f" Audit Database:     {os.path.abspath(db_path)} (Run #{run_id})")
     print("=" * 80)
     print(f"[✓] All 4 diligence stages completed successfully for {clean_ticker}.\n")
 
@@ -91,7 +117,25 @@ def main():
     parser = argparse.ArgumentParser(description="NYU Student Investor Diligence Desk Runner")
     parser.add_argument("--ticker", type=str, default="NVDA", help="Equity ticker symbol (e.g., NVDA, AAPL)")
     parser.add_argument("--outdir", type=str, default="reports", help="Output directory for generated reports")
+    parser.add_argument("--history", action="store_true", help="Display local SQLite diligence audit history table")
+    parser.add_argument("--export-history", choices=["json", "csv"], help="Export audit history to JSON or CSV file")
     args = parser.parse_args()
+
+    db_path = os.path.join(args.outdir, "diligence_history.db")
+    if args.history:
+        print_history_table(db_path=db_path)
+        return
+
+    if args.export_history:
+        if args.export_history == "json":
+            out_f = os.path.join(args.outdir, "diligence_audit_history.json")
+            export_history_json(out_f, db_path=db_path)
+            print(f"[✓] Exported audit history to: {out_f}")
+        else:
+            out_f = os.path.join(args.outdir, "diligence_audit_history.csv")
+            export_history_csv(out_f, db_path=db_path)
+            print(f"[✓] Exported audit history to: {out_f}")
+        return
 
     run_pipeline(args.ticker, outdir=args.outdir)
 

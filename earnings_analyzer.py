@@ -96,9 +96,10 @@ def synthesize_quarter_intelligence(
         client = OpenAI(
             base_url="https://integrate.api.nvidia.com/v1",
             api_key=nvidia_key,
-            timeout=15.0
+            timeout=12.0,
+            max_retries=0
         )
-        prompt = f"""You are a senior equity research analyst for NYU Student Investment Funds.
+        prompt = f"""You are a senior equity research analyst for NYU Student Investor Diligence Desk.
 Analyze this earnings quarter disclosure for {ticker} (Period: {period}):
 Reported Financials: Revenue {rev_b}, Gross Margin {gm_str}, Operating Income {oi_b}, Net Income {ni_b}.
 
@@ -141,10 +142,16 @@ def analyze_earnings(ticker_symbol: str, limit: int = 4) -> Dict[str, Any]:
     nvidia_key = os.getenv("NVIDIA_API_KEY")
     quarterly_intel = []
 
-    for i, q in enumerate(quarters_raw):
-        print(f"   [+] Synthesizing Q{i+1} ({q['period_end']}) intelligence...")
-        intel = synthesize_quarter_intelligence(clean_ticker, q, i+1, nvidia_key)
-        quarterly_intel.append(intel)
+    if quarters_raw:
+        from concurrent.futures import ThreadPoolExecutor
+        for i, q in enumerate(quarters_raw):
+            print(f"   [+] Synthesizing Q{i+1} ({q['period_end']}) intelligence...")
+        with ThreadPoolExecutor(max_workers=len(quarters_raw)) as executor:
+            futures = [
+                executor.submit(synthesize_quarter_intelligence, clean_ticker, q, i + 1, nvidia_key)
+                for i, q in enumerate(quarters_raw)
+            ]
+            quarterly_intel = [f.result() for f in futures]
 
     # Calculate overall multi-quarter sentiment trajectory
     if quarters_raw and len(quarters_raw) >= 2:

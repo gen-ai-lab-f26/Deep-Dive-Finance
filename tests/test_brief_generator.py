@@ -48,7 +48,7 @@ class TestBriefGenerator(unittest.TestCase):
         # Verify Markdown content
         with open(res["md_path"], "r") as f:
             content = f.read()
-        self.assertIn("NYU Student Investment Fund", content)
+        self.assertIn("NYU Student Investor Diligence Desk", content)
         self.assertIn("16.04x", content)
         self.assertIn("76.26%", content)
         self.assertIn("5.44 (Safe)", content)
