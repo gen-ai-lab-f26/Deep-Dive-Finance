@@ -89,10 +89,18 @@ def audit_ticker(ticker_symbol: str) -> Dict[str, Any]:
     """
     ticker_clean = ticker_symbol.strip().upper()
     print(f"[*] Ingesting financial filings for {ticker_clean}...")
-    stock = yf.Ticker(ticker_clean)
-    info = stock.info or {}
+    from datetime import datetime
+    try:
+        stock = yf.Ticker(ticker_clean)
+        info = stock.info or {}
+    except Exception as e:
+        raise RuntimeError(f"Yahoo Finance fetch failed for {ticker_clean}: {e}")
 
+    current_price = info.get("currentPrice", info.get("regularMarketPrice"))
     market_cap = info.get("marketCap", 0)
+    if not current_price and not market_cap:
+        raise RuntimeError(f"Yahoo Finance returned empty market data for {ticker_clean}. Check ticker symbol or network.")
+
     pe_ratio = info.get("trailingPE", info.get("forwardPE", None))
     ev_ebitda = info.get("enterpriseToEbitda", None)
     fcf = info.get("freeCashflow", None)
@@ -101,8 +109,8 @@ def audit_ticker(ticker_symbol: str) -> Dict[str, Any]:
     try:
         bs = stock.balance_sheet
         is_stmt = stock.income_stmt
-    except Exception:
-        bs, is_stmt = None, None
+    except Exception as e:
+        raise RuntimeError(f"Yahoo Finance / SEC statement fetch failed for {ticker_clean}: {e}")
 
     altman_z = calculate_altman_z(bs, is_stmt, market_cap)
     roic = calculate_roic(bs, is_stmt)
@@ -118,10 +126,26 @@ def audit_ticker(ticker_symbol: str) -> Dict[str, Any]:
     else:
         solvency_status = "N/A"
 
+    sec_cik = ticker_clean
+    try:
+        import requests
+        r_cik = requests.get(
+            "https://www.sec.gov/files/company_tickers.json",
+            headers={"User-Agent": "NYU-Stern-DiligenceDesk/1.0 (mh7909@nyu.edu)"},
+            timeout=5,
+        )
+        if r_cik.status_code == 200:
+            for item in r_cik.json().values():
+                if str(item.get("ticker", "")).upper() == ticker_clean:
+                    sec_cik = str(item["cik_str"]).zfill(10)
+                    break
+    except Exception:
+        pass
+
     data = {
         "ticker": ticker_clean,
         "company_name": info.get("shortName", ticker_clean),
-        "current_price": info.get("currentPrice", info.get("regularMarketPrice", 0.0)),
+        "current_price": current_price or 0.0,
         "market_cap": market_cap,
         "pe_ratio": round(pe_ratio, 2) if pe_ratio else None,
         "ev_ebitda": round(ev_ebitda, 2) if ev_ebitda else None,
@@ -129,10 +153,15 @@ def audit_ticker(ticker_symbol: str) -> Dict[str, Any]:
         "altman_z": altman_z,
         "solvency_status": solvency_status,
         "free_cash_flow": fcf,
+        "fetched_at": datetime.now().strftime("%Y-%m-%d %H:%M"),
+        "yahoo_url": f"https://finance.yahoo.com/quote/{ticker_clean}",
+        "sec_url": f"https://www.sec.gov/edgar/browse/?CIK={sec_cik}",
         "source": "SEC EDGAR & Yahoo Finance"
     }
 
     return data
+
+audit_financials = audit_ticker
 
 def main():
     parser = argparse.ArgumentParser(description="SEC Quantitative Audit & Solvency Engine")

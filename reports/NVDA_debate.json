@@ -1,0 +1,52 @@
+{
+  "ticker": "NVDA",
+  "action": "BUY",
+  "overall_conviction": 82,
+  "bull_votes": 4,
+  "bear_votes": 1,
+  "neutral_votes": 0,
+  "council_perspectives": [
+    {
+      "analyst_id": "valuation_analyst",
+      "analyst_name": "Valuation & Capital Structure Lead",
+      "signal": "BULLISH",
+      "conviction": 84,
+      "thesis": "Attractive risk-adjusted multiple given 76.26% ROIC and robust solvency (Altman Z 5.44). Multiples trade at an acceptable peg to forward cash generation.",
+      "key_metric": "ROIC: 76.26% | P/E: 16.04x"
+    },
+    {
+      "analyst_id": "disruptive_innovation_analyst",
+      "analyst_name": "Disruptive Innovation & Architecture Lead",
+      "signal": "BULLISH",
+      "conviction": 92,
+      "thesis": "Unmatched full-stack software and hardware moat. Next-generation architecture architecture transition drives multi-quarter institutional backlog.",
+      "key_metric": "Hyperscaler Architecture Dominance >80%"
+    },
+    {
+      "analyst_id": "market_sentiment_analyst",
+      "analyst_name": "Institutional Positioning & Sentiment Lead",
+      "signal": "BULLISH",
+      "conviction": 80,
+      "thesis": "Earnings trajectory confirms strong beat-and-raise posture (Bullish (Sequential Expansion)). Forward revision momentum remains positive across institutional desks.",
+      "key_metric": "Trajectory: Bullish (Sequential Expansion)"
+    },
+    {
+      "analyst_id": "technical_momentum_analyst",
+      "analyst_name": "Technical Momentum & Market Structure Lead",
+      "signal": "BULLISH",
+      "conviction": 76,
+      "thesis": "Price action exhibits healthy consolidation above the 50-day moving average with robust institutional accumulation volume on pullbacks.",
+      "key_metric": "Trend: Bullish Continuation"
+    },
+    {
+      "analyst_id": "devil_advocate",
+      "analyst_name": "Deep Value & Devil's Advocate",
+      "signal": "BEARISH",
+      "conviction": 78,
+      "thesis": "Hyperscaler CapEx concentration poses digestion risks. Any deceleration in customer AI monetization will directly pressure current gross margins.",
+      "key_metric": "Top 4 Customers ~40% Revenue"
+    }
+  ],
+  "adversarial_rebuttal": "While the Disruptive Innovation & Architecture Lead emphasize sustained architecture transition, the Devil's Advocate cautions that Hyperscaler CapEx concentration poses digestion risks. Any deceleration in customer AI monetization will directly pressure current gross margins.",
+  "executive_verdict": "The committee votes BUY with 82% conviction. Strongest upside driven by architectural moats and high ROIC, conditioned on monitoring customer CapEx digestion."
+}

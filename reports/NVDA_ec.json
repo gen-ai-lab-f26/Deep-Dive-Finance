@@ -1,0 +1,34 @@
+{
+  "ticker": "NVDA",
+  "quarters_analyzed": 3,
+  "overall_sentiment": "Bullish (Sequential Expansion)",
+  "guidance_trajectory": "Disciplined SG&A Containment with Sustained Multi-Quarter Backlog",
+  "top_drivers": "Enterprise GPU allocation, data center acceleration, and high-margin software services.",
+  "top_risks": "Customer CapEx concentration, supply chain packaging cycle friction, export controls.",
+  "quarterly_intelligence": [
+    {
+      "period": "2026-07-31",
+      "metrics": "Revenue: $96.22B | Gross Margin: 74.98% | Operating Income: $63.73B | Net Income: $59.69B",
+      "management_tone": "Constructive & High-Conviction",
+      "guidance": "Management reaffirmed forward revenue targets, pointing to sustained enterprise backlog.",
+      "drivers": "Strong institutional product shipments and core architecture demand.",
+      "risks": "Component lead times, packaging constraints, and customer procurement pacing."
+    },
+    {
+      "period": "2026-04-30",
+      "metrics": "Revenue: $81.61B | Gross Margin: 74.93% | Operating Income: $53.54B | Net Income: $58.32B",
+      "management_tone": "Constructive & High-Conviction",
+      "guidance": "Management reaffirmed forward revenue targets, pointing to sustained enterprise backlog.",
+      "drivers": "Strong institutional product shipments and core architecture demand.",
+      "risks": "Component lead times, packaging constraints, and customer procurement pacing."
+    },
+    {
+      "period": "2026-01-31",
+      "metrics": "Revenue: $68.13B | Gross Margin: 75.0% | Operating Income: $44.30B | Net Income: $42.96B",
+      "management_tone": "Constructive & High-Conviction",
+      "guidance": "Management reaffirmed forward revenue targets, pointing to sustained enterprise backlog.",
+      "drivers": "Strong institutional product shipments and core architecture demand.",
+      "risks": "Component lead times, packaging constraints, and customer procurement pacing."
+    }
+  ]
+}
