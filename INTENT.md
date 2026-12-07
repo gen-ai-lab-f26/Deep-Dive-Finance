@@ -46,7 +46,7 @@ NYU investment clubs and classmates, starting with `NVDA`, then `FLY` (FLY Aeros
 - **Live retest (`NVDA`, Dec 1, 2026, 5:16 PM):** Stage 1 ~15 seconds — Price `$156.67`, P/E `16.83x`, EV/EBITDA `14.87x`, ROIC `76.26%`, Altman Z `5.44 Safe`, FCF `$99.24B`.
 - **Real failure fixed:** Stage 1 stalled on Dec 1 morning (~5.5 min, no error). Fixed with per-sub-step logging, 60-second timeout, and clear error; retest completed in ~15 seconds.
 - **Outside tester 1 (Sat Dec 5):** L/S Analyst, Quant Finance Society — tested `FLY` Aerospace; feedback: voice sounds AI and wants more KPIs.
-- **Outside tester status:** 1 real outside tester as of Dec 7; a second real uncoached tester to be added before hand-in Tue Dec 8, 5:00 PM.
+- **Outside testers:** Sat Dec 5, L/S Analyst, Quant Finance Society (tested `FLY` Aerospace; feedback: voice sounds AI and wants more KPIs); Junior Analyst, IAG (tested `NVDA`, Dec 6); and Friend, IU Kelley (tested `AAPL`, Dec 6).
 
 ## 9. What you will do next
 

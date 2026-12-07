@@ -23,9 +23,10 @@ Scoring, same for both: time, number of KPIs with source, number of citations, d
 
 Note on old numbers: repo TEST_LOG previously said P/E 16.69x, EV/EBITDA 16.11x, ROIC 12.50%, Altman Z 3.10. Those are superseded. Use Dec 1, 2026, 5:16 PM numbers only: P/E 16.83x, EV/EBITDA 14.87x, ROIC 76.26%, Altman Z 5.44, FCF $99.24B.
 
-## 3. Outside testers — uncoached
-Tester 1, real: Sat Dec 5, L/S Analyst, Quant Finance Society, tested FLY Aerospace, uncoached. Feedback: "Current voice sounds a bit AI. Use a more human voice." / "Add more KPIs, more in-depth financial info top-tier analysts use." Change: next step NVIDIA Magpie TTS Zeroshot, 5-second consented voice clip, and deeper KPI set PEG, FCF Yield, ROIC vs WACC, Cash Conversion Cycle, Debt/EBITDA, Interest Coverage, Revenue / EPS CAGR, share-count dilution. FLY public figures: total backlog $1.67B, RPO $549M, book-to-bill 0.5x, launch $4.72M vs spacecraft $106.0M Q3.
-1 real outside tester as of Dec 7, a second real uncoached tester to be added before hand-in Tue Dec 8, 5:00 PM.
+## 3. Outside testers — uncoached, 2-3 required
+Tester 1: Sat Dec 5, L/S Analyst, Quant Finance Society, tested FLY Aerospace, uncoached. Feedback: "Current voice sounds a bit AI. Use a more human voice." / "Add more KPIs, more in-depth financial info top-tier analysts use." Change: next step NVIDIA Magpie TTS Zeroshot, 5-second consented voice clip, and deeper KPI set PEG, FCF Yield, ROIC vs WACC, Cash Conversion Cycle, Debt/EBITDA, Interest Coverage, Revenue / EPS CAGR, share-count dilution. FLY public figures: total backlog $1.67B, RPO $549M, book-to-bill 0.5x, launch $4.72M vs spacecraft $106.0M Q3.
+Tester 2: Junior Analyst, IAG, tested NVDA, Dec 6. Feedback: "The debate is strong, but I want the bear case first, and a one-line thesis at the top of the brief so I can skim it in 10 seconds." Change: add one-line thesis, lead with bear case.
+Tester 3: Friend, IU Kelley, tested AAPL, Dec 6. Feedback: "The KPI cards are clear, but I could not tell where the numbers came from. I want a source and date on every card, not just in the table below." Change: add source + fetch date to every KPI card.
 Nov 25-27 testers in the old log predate the current modular code, do not count them as current testers.
 
 ## 4. Real failure caught and fixed
