@@ -8,10 +8,10 @@ Repo: `gen-ai-lab-f26/Deep-Dive-Finance`
 
 ## What it does
 
-- **Stage 1:** KPIs from SEC EDGAR + Yahoo Finance, with source + date.
-- **Stage 2:** Vapi expert call, transcript.
-- **Stage 3:** Bull vs Bear debate, BUY / SELL, conviction.
-- **Stage 4:** 1-page brief with citations.
+- **Stage 1 — Quantitative Audit:** Fetches KPIs from SEC EDGAR and Yahoo Finance with source + fetch date and Verify links. Discovers leads from live SEC EDGAR 8-K Item 5.02 filings, sorted latest first, such as `NVDA`'s Nov 23, 2026 reinstatement, Acc. `0001045810-26-000090`.
+- **Stage 2 — Primary Diligence Call:** Runs a Vapi expert call with transcript. The user picks the expert, the call is optional, Skip Call is allowed. Dec 1 demo: Skip Call, no live Vapi call on Dec 1, transcript from a prior call was used.
+- **Stage 3 — Bull vs. Bear Debate:** 5-analyst council debates the bull and bear cases, outputting `BUY` / `SELL` and a council confidence score.
+- **Stage 4 — 1-Page Brief:** Synthesizes the KPIs, call transcript, and debate into a 1-page brief with citations.
 
 ## Live run, NVDA, Dec 1, 2026, 5:16 PM
 

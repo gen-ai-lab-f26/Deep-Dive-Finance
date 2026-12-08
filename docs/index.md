@@ -9,13 +9,13 @@
 - **Named user:** Mauurya, Quant Finance Society.
 - **Weekly job:** Research a company before the fund pitches it.
 - **Audience:** NYU student investment clubs and individual student investors who research a company before investing.
-- **Today (baseline):** A student investor spends 30+ minutes by hand across SEC EDGAR, Yahoo Finance, and earnings PDFs, then gets a plain ChatGPT summary with no citations, no debate, and no brief.
+- **Today (baseline):** A student investor spends 1 hour+ by hand across SEC EDGAR, Yahoo Finance, and earnings PDFs, then gets a plain ChatGPT summary with no citations, no debate, and no brief.
 - **With Deep-Dive Finance:** One ticker runs through four gated stages to produce sourced KPIs, an expert call transcript, a Bull vs. Bear debate, and a 1-page brief with citations.
 
 ## How it works
 
-1. **Stage 1 — Quantitative Audit:** Fetches KPIs from SEC EDGAR and Yahoo Finance with source + fetch date and Verify links.
-2. **Stage 2 — Primary Diligence Call:** Discovers leads (e.g., live SEC EDGAR 8-K Item 5.02 filings, sorted latest first — such as `NVDA`'s Nov 23, 2026 reinstatement, Acc. `0001045810-26-000090`) and runs a Vapi expert call with transcript. *(Stage 2: transcript from a prior call, Skip Call in the Dec 1 live demo, no live Vapi call on Dec 1.)*
+1. **Stage 1 — Quantitative Audit:** Fetches KPIs from SEC EDGAR and Yahoo Finance with source + fetch date and Verify links. Discovers leads from live SEC EDGAR 8-K Item 5.02 filings, sorted latest first, such as `NVDA`'s Nov 23, 2026 reinstatement, Acc. `0001045810-26-000090`.
+2. **Stage 2 — Primary Diligence Call:** Runs a Vapi expert call with transcript. The user picks the expert, the call is optional, Skip Call is allowed. Dec 1 demo: Skip Call, no live Vapi call on Dec 1, transcript from a prior call was used.
 3. **Stage 3 — Bull vs. Bear Debate:** 5-analyst council debates the bull and bear cases, outputting `BUY` / `SELL` and a council confidence score.
 4. **Stage 4 — 1-Page Brief:** Synthesizes the KPIs, call transcript, and debate into a 1-page brief with citations.
 
@@ -32,7 +32,7 @@
 
 | Check | Baseline (Manual + ChatGPT-4o) | Deep-Dive Finance (Dec 1, 5:16 PM) |
 | --- | --- | --- |
-| 1. Stage 1 SEC Quantitative Audit (`NVDA`) | 30+ min by hand; P/E hallucinated, ROIC & Altman Z missed | Pass (~15s): Price `$156.67`, P/E `16.83x`, EV/EBITDA `14.87x`, ROIC `76.26%`, Altman Z `5.44 Safe`, FCF `$99.24B` |
+| 1. Stage 1 SEC Quantitative Audit (`NVDA`) | 1+ hour by hand; P/E hallucinated, ROIC & Altman Z missed | Pass (~15s): Price `$156.67`, P/E `16.83x`, EV/EBITDA `14.87x`, ROIC `76.26%`, Altman Z `5.44 Safe`, FCF `$99.24B` |
 | 2. Huang Lead (`SEC EDGAR 8-K Item 5.02`) | Manual search required | Pass: Nov 23, 2026 reinstatement, Acc. `0001045810-26-000090`, Kress stays CFO |
 | 3. Bull vs. Bear Debate | No debate; single-angle summary | Pass: `BUY`, conviction `82`, `Bull 4 / Bear 1` |
 | 4. 1-Page Diligence Brief | No citations, no brief | Pass: 1-page brief with citations |

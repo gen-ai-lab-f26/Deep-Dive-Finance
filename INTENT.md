@@ -4,7 +4,7 @@
 
 ## 1. Problem
 
-A student investor researching a company before they buy spends 30+ minutes by hand across SEC EDGAR, Yahoo Finance, and earnings PDFs, then gets a plain ChatGPT summary with no citations, no debate, and no brief.
+A student investor researching a company before they buy spends 1 hour+ by hand across SEC EDGAR, Yahoo Finance, and earnings PDFs, then gets a plain ChatGPT summary with no citations, no debate, and no brief.
 
 ## 2. Who it is for
 
@@ -15,10 +15,10 @@ A student investor researching a company before they buy spends 30+ minutes by h
 ## 3. What it does
 
 Deep-Dive Finance produces a 1-ticker diligence brief across four stages:
-- **Stage 1:** SEC EDGAR + Yahoo Finance KPIs, with source + date.
-- **Stage 2:** Vapi call with an expert, with transcript.
-- **Stage 3:** Bull-versus-bear debate, yielding `BUY` / `SELL` and conviction.
-- **Stage 4:** 1-page brief with citations.
+- **Stage 1 — Quantitative Audit:** Fetches KPIs from SEC EDGAR and Yahoo Finance with source + fetch date and Verify links. Discovers leads from live SEC EDGAR 8-K Item 5.02 filings, sorted latest first, such as `NVDA`'s Nov 23, 2026 reinstatement, Acc. `0001045810-26-000090`.
+- **Stage 2 — Primary Diligence Call:** Runs a Vapi expert call with transcript. The user picks the expert, the call is optional, Skip Call is allowed. Dec 1 demo: Skip Call, no live Vapi call on Dec 1, transcript from a prior call was used.
+- **Stage 3 — Bull vs. Bear Debate:** 5-analyst council debates the bull and bear cases, outputting `BUY` / `SELL` and a council confidence score.
+- **Stage 4 — 1-Page Brief:** Synthesizes the KPIs, call transcript, and debate into a 1-page brief with citations.
 
 ## 4. Why someone would trust it
 
