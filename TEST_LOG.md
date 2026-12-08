@@ -28,10 +28,18 @@ Note: Dec 1 and Dec 7 P/E and EV/EBITDA differ because they are live Yahoo Finan
 
 ## 3. Outside testers — uncoached, 3 testers
 
-Tester 1: Sat Dec 5, L/S Analyst, Quant Finance Society, tested FLY Aerospace, uncoached. Feedback: "Current voice sounds a bit AI. Use a more human voice." / "Add more KPIs, more in-depth financial info top-tier analysts use." Next step, not yet built: NVIDIA Magpie TTS Zeroshot, 5-second consented voice clip, and deeper KPI set PEG, FCF Yield, ROIC vs WACC, Cash Conversion Cycle, Debt/EBITDA, Interest Coverage, Revenue / EPS CAGR, share-count dilution. FLY public figures: total backlog $1.67B, RPO $549M, book-to-bill 0.5x, launch $4.72M vs spacecraft $106.0M Q3.
-Tester 2: Junior Analyst, IAG, tested NVDA, Dec 6, uncoached. Feedback: "The debate is strong, but I want the bear case first, and a one-line thesis at the top of the brief so I can skim it in 10 seconds." Change, done Dec 7: one-line thesis added, bear case first in the brief.
-Tester 3: Friend, IU Kelley, tested AAPL, Dec 6, uncoached. Feedback: "The KPI cards are clear, but I could not tell where the numbers came from. I want a source and date on every card, not just in the table below." Change, done Dec 7: source + fetch date on every KPI card.
-Nov 25-27 testers predate the current modular code, do not count as current testers.
+- **Tester 1 (Sat Dec 5, 2026, uncoached — Ticker: `FLY` Aerospace, live Vapi call on `FLY`, not `NVDA`):** L/S Analyst, Quant Finance Society — tested `FLY` Aerospace, with a live Vapi call on `FLY`, not on `NVDA`.
+  - **Feedback:** *"Current voice sounds a bit AI. Use a more human voice."* / *"Add more KPIs, more in-depth financial info top-tier analysts use."* *(The voice feedback is about the `FLY` live call on Dec 5, not about the `NVDA` Dec 1 run.)*
+  - **Next step (not yet built):** NVIDIA Magpie TTS Zeroshot, 5-second consented voice clip, and deeper KPI set PEG, FCF Yield, ROIC vs WACC, Cash Conversion Cycle, Debt/EBITDA, Interest Coverage, Revenue / EPS CAGR, share-count dilution.
+  - **`FLY` public figures:** total backlog `$1.67B`, RPO `$549M`, book-to-bill `0.5x`, launch `$4.72M` vs spacecraft `$106.0M` Q3.
+- **Tester 2 (Dec 6, uncoached — Ticker: `NVDA`):** Junior Analyst, IAG — tested `NVDA`, Dec 6.
+  - **Feedback:** *"The debate is strong, but I want the bear case first, and a one-line thesis at the top of the brief so I can skim it in 10 seconds."*
+  - **Change (done Dec 7):** One-line thesis added, bear case first in the brief.
+- **Tester 3 (Dec 6, uncoached — Ticker: `AAPL`):** Friend, IU Kelley — tested `AAPL`, Dec 6.
+  - **Feedback:** *"The KPI cards are clear, but I could not tell where the numbers came from. I want a source and date on every card, not just in the table below."*
+  - **Change (done Dec 7):** Source + fetch date on every KPI card.
+
+*(Nov 25–27 testers predate the current modular code, do not count as current testers.)*
 
 ## 4. Real failure caught and fixed
 
