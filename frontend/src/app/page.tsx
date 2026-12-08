@@ -1152,6 +1152,10 @@ export default function DiligenceTerminal() {
                             ))}
                           </TableBody>
                         </Table>
+                      ) : stage1Status === "Done" ? (
+                        <div className="py-8 text-center text-[13px] text-[#A8A29E]">
+                          No quarterly trend rows returned for this ticker.
+                        </div>
                       ) : (
                         <div className="py-8 flex items-center justify-center gap-2 text-[13px] text-[#A8A29E]">
                           <Loader2 size={16} className="text-[#37F712] animate-spin" />

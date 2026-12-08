@@ -23,10 +23,7 @@ def fetch_quarterly_financials(ticker_symbol: str, limit: int = 4) -> List[Dict[
     try:
         tk = yf.Ticker(ticker_symbol)
         q_inc = tk.quarterly_income_stmt
-        if q_inc is None or q_inc.empty:
-            return quarters
-
-        date_cols = [c for c in q_inc.columns][:limit]
+        date_cols = [c for c in q_inc.columns][:limit] if (q_inc is not None and not q_inc.empty) else []
         for c in date_cols:
             d_str = str(c.date()) if hasattr(c, 'date') else str(c)
             rev = q_inc.loc["Total Revenue", c] if "Total Revenue" in q_inc.index else 0
@@ -60,6 +57,82 @@ def fetch_quarterly_financials(ticker_symbol: str, limit: int = 4) -> List[Dict[
             })
     except Exception as e:
         print(f"[*] Warning: Quarterly statement ingestion encountered: {e}")
+
+    # SEC EDGAR XBRL fallback when Yahoo Finance quarterly_income_stmt is rate-limited/empty (e.g. on Render)
+    if not quarters:
+        try:
+            import requests as _req
+            from datetime import datetime as _dt
+            sec_headers = {"User-Agent": "NYU-Stern-DiligenceDesk/1.0 (mh7909@nyu.edu)"}
+            t_clean = ticker_symbol.strip().upper()
+            r_cik = _req.get("https://www.sec.gov/files/company_tickers.json", headers=sec_headers, timeout=6)
+            sec_cik = None
+            if r_cik.status_code == 200:
+                for item in r_cik.json().values():
+                    if str(item.get("ticker", "")).upper() == t_clean:
+                        sec_cik = str(item["cik_str"]).zfill(10)
+                        break
+            if sec_cik:
+                r_facts = _req.get(
+                    f"https://data.sec.gov/api/xbrl/companyfacts/CIK{sec_cik}.json",
+                    headers=sec_headers,
+                    timeout=12,
+                )
+                if r_facts.status_code == 200:
+                    us_gaap = r_facts.json().get("facts", {}).get("us-gaap", {})
+
+                    def _discrete_quarters(tags: list) -> Dict[str, float]:
+                        merged_q: Dict[str, tuple] = {}
+                        for tag in tags:
+                            entries = us_gaap.get(tag, {}).get("units", {}).get("USD", [])
+                            if not entries:
+                                continue
+                            by_span = {}
+                            for e in entries:
+                                if e.get("start") and e.get("end") and e.get("val") is not None:
+                                    d1 = _dt.strptime(e["start"], "%Y-%m-%d")
+                                    d2 = _dt.strptime(e["end"], "%Y-%m-%d")
+                                    days = (d2 - d1).days
+                                    key = (e["start"], e["end"])
+                                    filed = e.get("filed", "")
+                                    if key not in by_span or filed > by_span[key][0]:
+                                        by_span[key] = (filed, days, e["end"], float(e["val"]), e["start"])
+                            for filed, days, end_s, val, start_s in by_span.values():
+                                if 75 <= days <= 110:
+                                    if end_s not in merged_q or filed > merged_q[end_s][0]:
+                                        merged_q[end_s] = (filed, val)
+                            annuals = sorted([v for v in by_span.values() if 345 <= v[1] <= 380], key=lambda x: x[2], reverse=True)
+                            nine_ms = [v for v in by_span.values() if 255 <= v[1] <= 285]
+                            for ann in annuals[:2]:
+                                if ann[2] not in merged_q:
+                                    match_9m = next((m for m in nine_ms if m[4] == ann[4]), None)
+                                    if match_9m:
+                                        merged_q[ann[2]] = (ann[0], ann[3] - match_9m[3])
+                        return {k: v[1] for k, v in merged_q.items()}
+
+                    rev_q = _discrete_quarters(["RevenueFromContractWithCustomerExcludingAssessedTax", "Revenues", "SalesRevenueNet"])
+                    gp_q = _discrete_quarters(["GrossProfit"])
+                    oi_q = _discrete_quarters(["OperatingIncomeLoss"])
+                    ni_q = _discrete_quarters(["NetIncomeLoss"])
+
+                    for end_s in sorted(rev_q.keys(), reverse=True)[:limit]:
+                        rev_val = rev_q[end_s]
+                        if rev_val <= 0:
+                            continue
+                        gp_val = gp_q.get(end_s, 0.0)
+                        oi_val = oi_q.get(end_s, 0.0)
+                        ni_val = ni_q.get(end_s, 0.0)
+                        gm_pct = round((gp_val / rev_val * 100), 2) if rev_val > 0 else 0.0
+                        quarters.append({
+                            "period_end": end_s,
+                            "revenue": rev_val,
+                            "gross_profit": gp_val,
+                            "operating_income": oi_val,
+                            "net_income": ni_val,
+                            "gross_margin_pct": gm_pct,
+                        })
+        except Exception as e:
+            print(f"[*] Warning: SEC EDGAR quarterly fallback encountered: {e}")
 
     return quarters
 
