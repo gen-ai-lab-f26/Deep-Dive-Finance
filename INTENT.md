@@ -8,7 +8,7 @@ A student investor researching a company before they buy spends 1 hour+ by hand 
 
 ## 2. Who it is for
 
-- **Named user:** Mauurya, Quant Finance Society (no last name).
+- **Named user:** Mauurya, Quant Finance Society.
 - **Job (weekly):** Research a company before the fund pitches it.
 - **Audience:** NYU student investment clubs and individual student investors who research a company before investing.
 
