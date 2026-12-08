@@ -437,7 +437,7 @@ def generate_diligence_brief(ticker: str, reports_dir: str = "reports") -> Dict[
 
 
 def _generate_reportlab_pdf(brief: Dict[str, Any], pdf_path: str) -> None:
-    """Pure-Python 1-page PDF fallback using reportlab for Linux/cloud environments without Chrome."""
+    """Pure-Python institutional 1-page PDF fallback using reportlab for Linux/cloud environments without Chrome."""
     try:
         from reportlab.lib.pagesizes import letter
         from reportlab.lib import colors
@@ -453,66 +453,147 @@ def _generate_reportlab_pdf(brief: Dict[str, Any], pdf_path: str) -> None:
         pagesize=letter,
         leftMargin=0.45 * inch,
         rightMargin=0.45 * inch,
-        topMargin=0.4 * inch,
-        bottomMargin=0.35 * inch,
+        topMargin=0.38 * inch,
+        bottomMargin=0.32 * inch,
     )
     styles = getSampleStyleSheet()
-    title_st = ParagraphStyle("T", parent=styles["Normal"], fontName="Helvetica-Bold", fontSize=14, leading=17, textColor=colors.HexColor("#0F172A"))
-    sub_st = ParagraphStyle("S", parent=styles["Normal"], fontName="Helvetica", fontSize=8.5, leading=11, textColor=colors.HexColor("#475569"))
-    sec_st = ParagraphStyle("H", parent=styles["Normal"], fontName="Helvetica-Bold", fontSize=9.5, leading=12, textColor=colors.HexColor("#0F172A"), spaceBefore=5, spaceAfter=2)
-    body_st = ParagraphStyle("B", parent=styles["Normal"], fontName="Helvetica", fontSize=8.2, leading=10.5, textColor=colors.HexColor("#1E293B"))
-    cite_st = ParagraphStyle("C", parent=styles["Normal"], fontName="Helvetica", fontSize=7.5, leading=9.5, textColor=colors.HexColor("#475569"))
+    hdr_sub = ParagraphStyle("HS", parent=styles["Normal"], fontName="Helvetica-Bold", fontSize=7.5, leading=10, textColor=colors.HexColor("#94A3B8"))
+    hdr_title = ParagraphStyle("HT", parent=styles["Normal"], fontName="Helvetica-Bold", fontSize=15, leading=18, textColor=colors.white)
+    hdr_meta = ParagraphStyle("HM", parent=styles["Normal"], fontName="Helvetica", fontSize=8.5, leading=11, textColor=colors.HexColor("#CBD5E1"))
+    badge_st = ParagraphStyle("BD", parent=styles["Normal"], fontName="Helvetica-Bold", fontSize=10.5, leading=13, alignment=1, textColor=colors.white)
+    sec_st = ParagraphStyle("H", parent=styles["Normal"], fontName="Helvetica-Bold", fontSize=9.2, leading=12, textColor=colors.HexColor("#0F172A"), spaceBefore=6, spaceAfter=2)
+    bull_hdr = ParagraphStyle("BH", parent=styles["Normal"], fontName="Helvetica-Bold", fontSize=9, leading=12, textColor=colors.HexColor("#047857"))
+    bear_hdr = ParagraphStyle("BRH", parent=styles["Normal"], fontName="Helvetica-Bold", fontSize=9, leading=12, textColor=colors.HexColor("#B91C1C"))
+    body_st = ParagraphStyle("B", parent=styles["Normal"], fontName="Helvetica", fontSize=8.3, leading=10.8, textColor=colors.HexColor("#1E293B"))
+    cite_st = ParagraphStyle("C", parent=styles["Normal"], fontName="Helvetica", fontSize=7.4, leading=9.5, textColor=colors.HexColor("#475569"))
 
     import html as _h
-    snap = brief.get("financial_snapshot", {})
+    snap = brief.get("financial_snapshot", {}) or {}
     rec = str(brief.get("recommendation", "BUY")).upper()
     is_sell = "SELL" in rec or "SHORT" in rec
     badge_hex = "#DC2626" if is_sell else ("#D97706" if "HOLD" in rec else "#059669")
 
-    story = [
-        Paragraph("NYU STERN EQUITY RESEARCH • DEEP-DIVE FINANCE", sub_st),
-        Paragraph(f"{_h.escape(str(brief.get('company_name', '')))} ({_h.escape(str(brief.get('ticker', '')))}) — 1-Page Diligence Brief", title_st),
-        Paragraph(f"<font color='{badge_hex}'><b>{_h.escape(rec)}</b></font> | Conviction: <b>{_h.escape(str(brief.get('conviction_score', 'N/A')))}</b> | Target: <b>{_h.escape(str(brief.get('target_price', 'N/A')))}</b> ({_h.escape(str(brief.get('implied_upside', '')) )}) | Current: {_h.escape(str(brief.get('current_price', 'N/A')))} | {_h.escape(str(brief.get('date', '')))}", sub_st),
-        Spacer(1, 5),
+    # 1. Dark Navy Institutional Header Banner
+    banner_left = [
+        Paragraph("NYU STERN EQUITY RESEARCH • DEEP-DIVE FINANCE", hdr_sub),
+        Paragraph(f"{_h.escape(str(brief.get('company_name', '')))} ({_h.escape(str(brief.get('ticker', '')))}) — 1-Page Diligence Brief", hdr_title),
+        Paragraph(
+            f"Target: <b>{_h.escape(str(brief.get('target_price', 'N/A')))}</b> ({_h.escape(str(brief.get('implied_upside', '')))})  •  "
+            f"Current: <b>{_h.escape(str(brief.get('current_price', 'N/A')))}</b>  •  "
+            f"Conviction: <b>{_h.escape(str(brief.get('conviction_score', 'N/A')))}</b>  •  "
+            f"{_h.escape(str(brief.get('date', '')))}",
+            hdr_meta,
+        ),
     ]
+    banner_right = Paragraph(f"{_h.escape(rec)}<br/><font size='8'>{_h.escape(str(brief.get('conviction_score', '')))}</font>", badge_st)
+    banner_tbl = Table([[banner_left, banner_right]], colWidths=[6.1 * inch, 1.5 * inch])
+    banner_tbl.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (0, 0), colors.HexColor("#0F172A")),
+        ("BACKGROUND", (1, 0), (1, 0), colors.HexColor(badge_hex)),
+        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+        ("LEFTPADDING", (0, 0), (-1, -1), 10),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 10),
+        ("TOPPADDING", (0, 0), (-1, -1), 9),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 9),
+    ]))
+
+    # 2. KPI Snapshot Strip (using exact financial_snapshot keys)
+    pe_val = snap.get("P/E Ratio") or snap.get("pe_ratio") or "N/A"
+    ev_val = snap.get("EV/EBITDA") or snap.get("ev_ebitda") or "N/A"
+    roic_val = snap.get("ROIC") or snap.get("roic") or "N/A"
+    z_val = snap.get("Altman Z-Score") or snap.get("altman_z") or "N/A"
+    fcf_val = snap.get("Free Cash Flow") or snap.get("free_cash_flow") or "N/A"
 
     kpi_rows = [
         ["P/E (TTM)", "EV / EBITDA", "ROIC", "Altman Z-Score", "Free Cash Flow"],
-        [str(snap.get("pe_ratio", "N/A")), str(snap.get("ev_ebitda", "N/A")), str(snap.get("roic", "N/A")), str(snap.get("altman_z", "N/A")), str(snap.get("free_cash_flow", "N/A"))],
+        [str(pe_val), str(ev_val), str(roic_val), str(z_val), str(fcf_val)],
     ]
-    tbl = Table(kpi_rows, colWidths=[1.42 * inch] * 5)
-    tbl.setStyle(TableStyle([
+    kpi_tbl = Table(kpi_rows, colWidths=[1.52 * inch] * 5)
+    kpi_tbl.setStyle(TableStyle([
         ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#F1F5F9")),
         ("TEXTCOLOR", (0, 0), (-1, 0), colors.HexColor("#475569")),
         ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
         ("FONTSIZE", (0, 0), (-1, 0), 7.5),
+        ("BACKGROUND", (0, 1), (-1, 1), colors.white),
+        ("TEXTCOLOR", (0, 1), (-1, 1), colors.HexColor("#0F172A")),
         ("FONTNAME", (0, 1), (-1, 1), "Helvetica-Bold"),
-        ("FONTSIZE", (0, 1), (-1, 1), 9),
-        ("BOX", (0, 0), (-1, -1), 0.5, colors.HexColor("#CBD5E1")),
+        ("FONTSIZE", (0, 1), (-1, 1), 9.5),
+        ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+        ("BOX", (0, 0), (-1, -1), 0.6, colors.HexColor("#CBD5E1")),
         ("INNERGRID", (0, 0), (-1, -1), 0.4, colors.HexColor("#E2E8F0")),
-        ("TOPPADDING", (0, 0), (-1, -1), 4),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+        ("TOPPADDING", (0, 0), (-1, -1), 5),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
     ]))
-    story.extend([tbl, Spacer(1, 5)])
 
-    story.append(Paragraph("EXECUTIVE SUMMARY", sec_st))
+    story = [banner_tbl, Spacer(1, 7), kpi_tbl, Spacer(1, 6)]
+
+    # 3. Executive Summary
+    story.append(Paragraph("1. EXECUTIVE SUMMARY", sec_st))
     story.append(Paragraph(_h.escape(str(brief.get("executive_summary", ""))), body_st))
+    story.append(Spacer(1, 6))
 
-    story.append(Paragraph("BULLISH THESIS", sec_st))
-    for pt in (brief.get("bull_case") or [])[:3]:
-        story.append(Paragraph(f"• {_h.escape(str(pt))}", body_st))
+    # 4. Two-Column Bull vs Bear Grid (using exact bull_points / bear_points keys)
+    bull_items = brief.get("bull_points") or brief.get("bull_case") or []
+    bear_items = brief.get("bear_points") or brief.get("bear_case") or []
+    bull_col = [Paragraph("2. BULLISH THESIS (CATALYSTS)", bull_hdr), Spacer(1, 3)] + [
+        Paragraph(f"• {_h.escape(str(pt))}", body_st) for pt in bull_items[:3]
+    ]
+    bear_col = [Paragraph("3. BEARISH RISKS &amp; DEVIL'S ADVOCATE", bear_hdr), Spacer(1, 3)] + [
+        Paragraph(f"• {_h.escape(str(pt))}", body_st) for pt in bear_items[:3]
+    ]
+    grid_tbl = Table([[bull_col, bear_col]], colWidths=[3.75 * inch, 3.75 * inch])
+    grid_tbl.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (0, 0), colors.HexColor("#F0FDF4")),
+        ("BACKGROUND", (1, 0), (1, 0), colors.HexColor("#FEF2F2")),
+        ("BOX", (0, 0), (0, 0), 0.6, colors.HexColor("#BBF7D0")),
+        ("BOX", (1, 0), (1, 0), 0.6, colors.HexColor("#FECACA")),
+        ("VALIGN", (0, 0), (-1, -1), "TOP"),
+        ("LEFTPADDING", (0, 0), (-1, -1), 8),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 8),
+        ("TOPPADDING", (0, 0), (-1, -1), 6),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+    ]))
+    story.extend([grid_tbl, Spacer(1, 6)])
 
-    story.append(Paragraph("BEARISH RISKS &amp; DEVIL'S ADVOCATE", sec_st))
-    for pt in (brief.get("bear_case") or [])[:3]:
-        story.append(Paragraph(f"• {_h.escape(str(pt))}", body_st))
+    # 5. Primary Diligence & Conviction Impact Box
+    dil_box = Table([[
+        [
+            Paragraph("4. PRIMARY DILIGENCE &amp; CONVICTION IMPACT", sec_st),
+            Paragraph(_h.escape(str(brief.get("primary_diligence", ""))), body_st),
+        ]
+    ]], colWidths=[7.6 * inch])
+    dil_box.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#F8FAFC")),
+        ("LINEBEFORE", (0, 0), (0, -1), 3, colors.HexColor("#0284C7")),
+        ("BOX", (0, 0), (-1, -1), 0.5, colors.HexColor("#CBD5E1")),
+        ("LEFTPADDING", (0, 0), (-1, -1), 8),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 8),
+        ("TOPPADDING", (0, 0), (-1, -1), 5),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+    ]))
+    story.extend([dil_box, Spacer(1, 5)])
 
-    story.append(Paragraph("PRIMARY DILIGENCE &amp; CONVICTION IMPACT", sec_st))
-    story.append(Paragraph(_h.escape(str(brief.get("primary_diligence", ""))), body_st))
+    # 6. Stop-Out & Risk Invalidation (using exact devils_advocate_stop_out key)
+    stop_text = brief.get("devils_advocate_stop_out") or brief.get("stop_out_trigger") or ""
+    stop_box = Table([[
+        [
+            Paragraph("5. STOP-OUT &amp; RISK INVALIDATION", sec_st),
+            Paragraph(_h.escape(str(stop_text)), body_st),
+        ]
+    ]], colWidths=[7.6 * inch])
+    stop_box.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#FFFBEB")),
+        ("LINEBEFORE", (0, 0), (0, -1), 3, colors.HexColor("#D97706")),
+        ("BOX", (0, 0), (-1, -1), 0.5, colors.HexColor("#FDE68A")),
+        ("LEFTPADDING", (0, 0), (-1, -1), 8),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 8),
+        ("TOPPADDING", (0, 0), (-1, -1), 5),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+    ]))
+    story.extend([stop_box, Spacer(1, 5)])
 
-    story.append(Paragraph("STOP-OUT &amp; RISK INVALIDATION", sec_st))
-    story.append(Paragraph(_h.escape(str(brief.get("stop_out_trigger", ""))), body_st))
-
-    story.append(Paragraph("CITATIONS", sec_st))
+    # 7. Citations
+    story.append(Paragraph("6. SOURCES &amp; CITATIONS", sec_st))
     for c in (brief.get("citations") or []):
         story.append(Paragraph(f"[{c.get('id')}] {_h.escape(str(c.get('source', '')))}", cite_st))
 
