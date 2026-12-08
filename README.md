@@ -19,7 +19,10 @@ Price `$156.67`, P/E `16.83x`, EV/EBITDA `14.87x`, ROIC `76.26%`, Altman Z `5.44
 
 ## Cost
 
-`$0.05–$0.10` per run.
+- **Cost per run:** `$0.05–$0.10`, measured on `NVDA` (NVIDIA NIM `$0.00`, SEC EDGAR `$0.00`, Yahoo Finance `$0.00`, Vapi `~$0.05–$0.10` for ~1 minute).
+- **Cost per month for 50 users:** `$10–$20` per month for AI (`50` users, `1` run each per week, `~200` runs per month).
+- **Hosting per month:** `$0` (Vercel Hobby free, Render free tier).
+- **Total per month for 50 users:** `~$10–$20` per month.
 
 ## How to run
 

@@ -15,6 +15,8 @@ Scoring, same for both: time, KPIs with source, citations, debate yes/no, brief 
 | Product, CLI re-run, Dec 7 | Dec 7 | NVDA | Live data Dec 7, P/E 14.1x, EV/EBITDA 13.51x, ROIC 76.26%, Altman Z 5.44 Safe, FCF $99.24B, BUY 81% | 3.94s | 6 | 5 | Yes | Yes | 0 | Pass |
 | Product, UI re-run, Dec 7 | Dec 7 | NVDA | Stage 1 6.24s, Stage 2 6.28s, Stage 3+4 32.75s, BUY 81%, brief .pdf/.docx/.md | 32.75s Stage 3+4 | 6 | 5 | Yes | Yes | 0 console errors | Pass |
 
+> **Note on Dec 7 CLI P/E `14.1x`:** Dec 7 CLI re-run P/E `14.1x` was a separate Dec 7 live Yahoo run, not a correction of Dec 1. It is now superseded by the Dec 7, 6:45 PM ET fixed live test on Vercel (commit `3cb2a9f`, after the P/E fix): `NVDA` Price `$130.87`, P/E `16.54x` (`$130.87 / $7.91` SEC XBRL 4Q TTM), EV/EBITDA `15.75x`, ROIC `76.26%`, Altman Z `4.4 Safe`, FCF `$134.09B`, Market Cap `$3160.12B`, `BUY 81%`, Target `$170.13`, Stage 1 `15.99s`, `Proceed True`, `0` console errors; and `ALGN` Price `$156.18`, P/E `22.77x` (`$156.18 / $6.86` SEC XBRL 4Q TTM, web `22.77x` exact), EV/EBITDA `11.49x`, ROIC `13.37%`, Altman Z `4.02 Safe`, FCF `$0.60B`, Market Cap `$11.01B`, `BUY 81%`, Target `$203.03`, Stage 1 `6.81s`, `Proceed True`, `0` console errors. Do not present P/E `14.1x` as the current live number; Dec 1 canonical remains Price `$156.67`, P/E `16.83x`, `BUY 82`.
+
 Note: Dec 1 and Dec 7 P/E and EV/EBITDA differ because they are live Yahoo Finance data on different days. Dec 1 is the canonical demo run. Dec 7 is a separate re-run, not a correction of Dec 1. Old log numbers P/E 16.69x, EV/EBITDA 16.11x, ROIC 12.50%, Altman Z 3.10 are superseded.
 
 ## 2. Checks — 5 structured checks, 1 adversarial
@@ -48,4 +50,10 @@ Dec 7 restyle and verification: TopBar sticky, dark stepper, zero horizontal ove
 
 ## 5. Commits
 
-Week 1: Nov 28-29, satisfied. Week 2: Dec 3, Dec 5, Dec 7, on main, commits 9dedc53, 0c86219, 69f7794, 52eead2, 2a04105, 1156f7e, 750a01b, 951b9ed.
+- **Week 1:** Nov 28–29 (satisfied).
+- **Week 2:** Dec 3, Dec 5, Dec 7 (satisfied — banked on `main`), commits `9dedc53`, `0c86219`, `69f7794`, `52eead2`, `2a04105`, `1156f7e`, `750a01b`, `951b9ed`:
+  - `71680f7`, Dec 7, 12:24 PM ET — feat add live UI/backend, reconcile reports, update docs and 3 testers
+  - `28e355d`, Dec 7, 4:51 PM ET — `sec_auditor.py` Yahoo v8 chart + SEC EDGAR XBRL fallback
+  - `b4e9478`, Dec 7, 5:00 PM ET — `reports/verified_cache.json` + `sec_auditor.py` cache fallback + UI cache label
+  - `a1c78cb`, Dec 7, 5:05 PM ET — Demo Link added to `docs/index.md` and `README.md`
+  - `3cb2a9f`, Dec 7, 6:35 PM ET — SEC EDGAR XBRL TTM `EarningsPerShareDiluted` + Yahoo v8 chart Price + `(0, 100]` P/E cache gate, `15/15` unit tests OK

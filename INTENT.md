@@ -32,8 +32,11 @@ A human reviews everything. The product only informs your own decision. Nothing 
 
 ## 6. What one run costs
 
-- **Cost per run:** `$0.05–$0.10` per run.
+- **Cost per run:** `$0.05–$0.10`, measured on `NVDA`.
 - **Breakdown:** NVIDIA NIM `$0.00`, SEC EDGAR `$0.00`, Yahoo Finance `$0.00`, Vapi `~$0.05–$0.10` for ~1 minute.
+- **Cost per month for 50 users:** `$10–$20` per month for AI (`50` users, `1` run each per week, `~200` runs per month).
+- **Hosting per month:** `$0` (Vercel Hobby free, Render free tier).
+- **Total per month for 50 users:** `~$10–$20` per month.
 
 ## 7. How you will reach your first 50 users
 
