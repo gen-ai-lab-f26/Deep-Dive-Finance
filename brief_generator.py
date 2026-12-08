@@ -436,6 +436,89 @@ def generate_diligence_brief(ticker: str, reports_dir: str = "reports") -> Dict[
     return brief_data
 
 
+def _generate_reportlab_pdf(brief: Dict[str, Any], pdf_path: str) -> None:
+    """Pure-Python 1-page PDF fallback using reportlab for Linux/cloud environments without Chrome."""
+    try:
+        from reportlab.lib.pagesizes import letter
+        from reportlab.lib import colors
+        from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+        from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
+        from reportlab.lib.units import inch
+    except ImportError:
+        return
+
+    os.makedirs(os.path.dirname(os.path.abspath(pdf_path)), exist_ok=True)
+    doc = SimpleDocTemplate(
+        pdf_path,
+        pagesize=letter,
+        leftMargin=0.45 * inch,
+        rightMargin=0.45 * inch,
+        topMargin=0.4 * inch,
+        bottomMargin=0.35 * inch,
+    )
+    styles = getSampleStyleSheet()
+    title_st = ParagraphStyle("T", parent=styles["Normal"], fontName="Helvetica-Bold", fontSize=14, leading=17, textColor=colors.HexColor("#0F172A"))
+    sub_st = ParagraphStyle("S", parent=styles["Normal"], fontName="Helvetica", fontSize=8.5, leading=11, textColor=colors.HexColor("#475569"))
+    sec_st = ParagraphStyle("H", parent=styles["Normal"], fontName="Helvetica-Bold", fontSize=9.5, leading=12, textColor=colors.HexColor("#0F172A"), spaceBefore=5, spaceAfter=2)
+    body_st = ParagraphStyle("B", parent=styles["Normal"], fontName="Helvetica", fontSize=8.2, leading=10.5, textColor=colors.HexColor("#1E293B"))
+    cite_st = ParagraphStyle("C", parent=styles["Normal"], fontName="Helvetica", fontSize=7.5, leading=9.5, textColor=colors.HexColor("#475569"))
+
+    import html as _h
+    snap = brief.get("financial_snapshot", {})
+    rec = str(brief.get("recommendation", "BUY")).upper()
+    is_sell = "SELL" in rec or "SHORT" in rec
+    badge_hex = "#DC2626" if is_sell else ("#D97706" if "HOLD" in rec else "#059669")
+
+    story = [
+        Paragraph("NYU STERN EQUITY RESEARCH • DEEP-DIVE FINANCE", sub_st),
+        Paragraph(f"{_h.escape(str(brief.get('company_name', '')))} ({_h.escape(str(brief.get('ticker', '')))}) — 1-Page Diligence Brief", title_st),
+        Paragraph(f"<font color='{badge_hex}'><b>{_h.escape(rec)}</b></font> | Conviction: <b>{_h.escape(str(brief.get('conviction_score', 'N/A')))}</b> | Target: <b>{_h.escape(str(brief.get('target_price', 'N/A')))}</b> ({_h.escape(str(brief.get('implied_upside', '')) )}) | Current: {_h.escape(str(brief.get('current_price', 'N/A')))} | {_h.escape(str(brief.get('date', '')))}", sub_st),
+        Spacer(1, 5),
+    ]
+
+    kpi_rows = [
+        ["P/E (TTM)", "EV / EBITDA", "ROIC", "Altman Z-Score", "Free Cash Flow"],
+        [str(snap.get("pe_ratio", "N/A")), str(snap.get("ev_ebitda", "N/A")), str(snap.get("roic", "N/A")), str(snap.get("altman_z", "N/A")), str(snap.get("free_cash_flow", "N/A"))],
+    ]
+    tbl = Table(kpi_rows, colWidths=[1.42 * inch] * 5)
+    tbl.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#F1F5F9")),
+        ("TEXTCOLOR", (0, 0), (-1, 0), colors.HexColor("#475569")),
+        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+        ("FONTSIZE", (0, 0), (-1, 0), 7.5),
+        ("FONTNAME", (0, 1), (-1, 1), "Helvetica-Bold"),
+        ("FONTSIZE", (0, 1), (-1, 1), 9),
+        ("BOX", (0, 0), (-1, -1), 0.5, colors.HexColor("#CBD5E1")),
+        ("INNERGRID", (0, 0), (-1, -1), 0.4, colors.HexColor("#E2E8F0")),
+        ("TOPPADDING", (0, 0), (-1, -1), 4),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+    ]))
+    story.extend([tbl, Spacer(1, 5)])
+
+    story.append(Paragraph("EXECUTIVE SUMMARY", sec_st))
+    story.append(Paragraph(_h.escape(str(brief.get("executive_summary", ""))), body_st))
+
+    story.append(Paragraph("BULLISH THESIS", sec_st))
+    for pt in (brief.get("bull_case") or [])[:3]:
+        story.append(Paragraph(f"• {_h.escape(str(pt))}", body_st))
+
+    story.append(Paragraph("BEARISH RISKS &amp; DEVIL'S ADVOCATE", sec_st))
+    for pt in (brief.get("bear_case") or [])[:3]:
+        story.append(Paragraph(f"• {_h.escape(str(pt))}", body_st))
+
+    story.append(Paragraph("PRIMARY DILIGENCE &amp; CONVICTION IMPACT", sec_st))
+    story.append(Paragraph(_h.escape(str(brief.get("primary_diligence", ""))), body_st))
+
+    story.append(Paragraph("STOP-OUT &amp; RISK INVALIDATION", sec_st))
+    story.append(Paragraph(_h.escape(str(brief.get("stop_out_trigger", ""))), body_st))
+
+    story.append(Paragraph("CITATIONS", sec_st))
+    for c in (brief.get("citations") or []):
+        story.append(Paragraph(f"[{c.get('id')}] {_h.escape(str(c.get('source', '')))}", cite_st))
+
+    doc.build(story)
+
+
 def _generate_styled_pdf(brief: Dict[str, Any], pdf_path: str) -> None:
     """Renders an institutional-grade 1-page HTML equity research brief and converts it to PDF via headless Chrome."""
     import html as _html
@@ -444,6 +527,7 @@ def _generate_styled_pdf(brief: Dict[str, Any], pdf_path: str) -> None:
 
     chrome_bin = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
     if not os.path.exists(chrome_bin):
+        _generate_reportlab_pdf(brief, pdf_path)
         return
 
     rec = str(brief.get("recommendation", "BUY")).upper()
