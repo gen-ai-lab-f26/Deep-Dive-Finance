@@ -506,7 +506,7 @@ export default function DiligenceTerminal() {
       } else {
         setCallStatus("IDLE");
         setStage2Status("Failed");
-        appendLog(`ERROR: Call failed — ${data.error || "Check VAPI_API_KEY"}`, true);
+        appendLog(`ERROR: Call blocked/failed (${res.status}) — ${data.error || data.detail || "Check VAPI_API_KEY / CALL_API_SECRET"}`, true);
       }
     } catch (err: any) {
       setCallStatus("IDLE");

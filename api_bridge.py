@@ -7,13 +7,15 @@ warnings.filterwarnings("ignore")
 os.environ["PYTHONWARNINGS"] = "ignore"
 
 import sys
+import hmac
 import json
 import time
 import asyncio
 import subprocess
+from typing import Any, Optional
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import StreamingResponse, FileResponse, HTMLResponse
+from fastapi.responses import StreamingResponse, FileResponse, HTMLResponse, JSONResponse
 import uvicorn
 import re
 from datetime import datetime
@@ -23,13 +25,40 @@ load_dotenv(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env"))
 
 app = FastAPI()
 
-# Allow frontend to communicate with backend
+ALLOWED_ORIGINS = [
+    "https://deep-dive-finance.vercel.app",
+    "http://localhost:4000",
+    "http://127.0.0.1:4000",
+]
+
+# Restrict CORS to deployed Vercel frontend and local dev UI only (no wildcard)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_origins=ALLOWED_ORIGINS,
+    allow_credentials=False,
+    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_headers=["Content-Type", "X-API-Key"],
 )
+
+
+def _require_call_api_key(request: Request):
+    """Fail-closed constant-time auth check against CALL_API_SECRET for dialing endpoints."""
+    expected = os.getenv("CALL_API_SECRET", "").strip()
+    provided = (request.headers.get("X-API-Key") or "").strip()
+    if not expected or not provided or not hmac.compare_digest(provided, expected):
+        msg = "Unauthorized: missing or invalid X-API-Key"
+        return JSONResponse(status_code=401, content={"error": msg, "detail": msg})
+    return None
+
+
+def _validate_phone_number(raw_phone: Any) -> Optional[str]:
+    """Validates and normalizes phone numbers to E.164-like digits (+?[1-9] followed by 9-14 digits)."""
+    if not isinstance(raw_phone, str):
+        return None
+    cleaned = re.sub(r"[\s\-\.\(\)]+", "", raw_phone.strip())
+    if not re.fullmatch(r"\+?[1-9]\d{9,14}", cleaned):
+        return None
+    return cleaned if cleaned.startswith("+") else f"+{cleaned}"
 
 # Global state
 subscribers = set()
@@ -746,11 +775,19 @@ async def _poll_vapi_call(call_id: str, ticker: str, company: str):
 
 @app.post("/api/call")
 async def trigger_call_endpoint(request: Request):
-    """Trigger Vapi outbound voice call to an ex-employee / expert."""
+    """Trigger Vapi outbound voice call to an ex-employee / expert (authenticated & validated)."""
+    auth_err = _require_call_api_key(request)
+    if auth_err is not None:
+        return auth_err
+
     try:
         body = await request.json()
-        ticker = body.get("ticker", "NVDA").upper()
-        phone_number = body.get("phone_number", os.getenv("PRIMARY_DILIGENCE_PHONE", ""))
+        ticker = str(body.get("ticker", "NVDA")).upper()
+        raw_phone = body.get("phone_number", "")
+        phone_number = _validate_phone_number(raw_phone)
+        if not phone_number:
+            msg = "Invalid or missing phone_number. Provide a valid 10-15 digit phone number (e.g. +14155550100)."
+            return JSONResponse(status_code=400, content={"error": msg, "detail": msg})
         lead_name = body.get("lead_name", "Mayank Hinduja")
         lead_org = body.get("company", f"Ex-{ticker}")
         lead_role = body.get("role", "Clinical / Industry Expert")

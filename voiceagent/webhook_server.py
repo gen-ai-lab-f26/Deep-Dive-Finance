@@ -415,11 +415,23 @@ def vapi_webhook():
 
     return jsonify({"status": "ignored"}), 200
 
+def _check_call_api_key():
+    import hmac
+    expected = os.getenv("CALL_API_SECRET", "").strip()
+    provided = (request.headers.get("X-API-Key") or "").strip()
+    if not expected or not provided or not hmac.compare_digest(provided, expected):
+        return jsonify({"error": "Unauthorized: missing or invalid X-API-Key"}), 401
+    return None
+
+
 @app.route("/trigger-call", methods=["POST"])
 def trigger_call_route():
     """
     Endpoint for voice_orchestrator.py to trigger a Vapi call.
     """
+    auth_err = _check_call_api_key()
+    if auth_err is not None:
+        return auth_err
     global CURRENT_TICKER, CURRENT_COMPANY_NAME
     data = request.json
     if not data:
@@ -438,8 +450,11 @@ def trigger_call_route():
     else:
         CURRENT_COMPANY_NAME = "Firefly Aerospace" if ticker == "FLY" else ticker
     
-    if not phone_number:
-        return jsonify({"error": "Missing phone_number"}), 400
+    import re
+    cleaned_phone = re.sub(r"[\s\-\.\(\)]+", "", str(phone_number or "").strip())
+    if not re.fullmatch(r"\+?[1-9]\d{9,14}", cleaned_phone):
+        return jsonify({"error": "Invalid or missing phone_number"}), 400
+    phone_number = cleaned_phone if cleaned_phone.startswith("+") else f"+{cleaned_phone}"
     
     _log(f"Triggering outbound call for {CURRENT_TICKER} ({CURRENT_COMPANY_NAME}) to {lead_name} at {phone_number}...")
     
@@ -461,6 +476,9 @@ def trigger_call_route():
 
 @app.route("/test-trigger", methods=["GET"])
 def test_trigger():
+    auth_err = _check_call_api_key()
+    if auth_err is not None:
+        return auth_err
     # Manual trigger for debugging
     fake_id = "test-call-123"
     _log("Manual trigger received. Launching intelligence pipeline...")
